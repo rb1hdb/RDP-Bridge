@@ -453,15 +453,11 @@ internal class SimpleServer
 
             Log($"[Protocol] Received op={complete.Operation ?? "?"} req={complete.RequestId.Substring(0, 8)}");
 
-            RbEnvelope captured = complete;
-            _ = Task.Run(async () =>
-            {
-                RbEnvelope response = await dispatcher.HandleAsync(captured);
-                System.Collections.Generic.IReadOnlyList<byte[]> responseFrames =
-                    MessageFragmenter.Fragment(response);
-                lock (_writeLock)
-                    SendFramesWts(responseFrames);
-            });
+            // Synchronous dispatch — WTS API does not support concurrent Read+Write
+            RbEnvelope response = dispatcher.HandleAsync(complete).GetAwaiter().GetResult();
+            System.Collections.Generic.IReadOnlyList<byte[]> responseFrames =
+                MessageFragmenter.Fragment(response);
+            SendFramesWts(responseFrames);
         }
     }
 

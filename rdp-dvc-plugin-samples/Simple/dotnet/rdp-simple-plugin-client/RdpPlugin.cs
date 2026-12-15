@@ -229,10 +229,17 @@ internal sealed class RdpChannelCallback : IWTSVirtualChannelCallback
         try
         {
             var response = await pending;
-            string payloadText = response.Payload.HasValue
-                ? response.Payload.Value.GetRawText()
-                : "(no payload)";
-            _log($"[Channel-{_channelId}] {label}: status={response.Status} | {payloadText}");
+            if (response.Status == RbStatus.Error || response.Status == RbStatus.Failed)
+            {
+                _log($"[Channel-{_channelId}] {label}: status={response.Status} error_code={response.ErrorCode} error_msg={response.ErrorMessage}");
+            }
+            else
+            {
+                string payloadText = response.Payload.HasValue
+                    ? response.Payload.Value.GetRawText()
+                    : "(no payload)";
+                _log($"[Channel-{_channelId}] {label}: status={response.Status} | {payloadText}");
+            }
         }
         catch (Exception ex)
         {

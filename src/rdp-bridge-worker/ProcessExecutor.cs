@@ -44,10 +44,11 @@ public sealed class ProcessExecutor(WorkerConfig config, PathValidator validator
         using var timeoutCts  = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSec));
         using var linkedCts   = CancellationTokenSource.CreateLinkedTokenSource(cancellation, timeoutCts.Token);
 
+        string workDir = PickWorkingDirectory(request.WorkingDirectory);
         var psi = new ProcessStartInfo
         {
             FileName               = canonical,
-            WorkingDirectory       = request.WorkingDirectory ?? config.WorkingDirectory,
+            WorkingDirectory       = workDir,
             RedirectStandardOutput = config.CaptureStdout,
             RedirectStandardError  = config.CaptureStderr,
             UseShellExecute        = false,
@@ -119,6 +120,14 @@ public sealed class ProcessExecutor(WorkerConfig config, PathValidator validator
             Cancelled  = cancelled,
             Truncated  = truncated,
         };
+    }
+
+    /// Pick a working directory that actually exists, with fallbacks.
+    private string PickWorkingDirectory(string? requested)
+    {
+        if (!string.IsNullOrEmpty(requested) && Directory.Exists(requested)) return requested;
+        if (Directory.Exists(config.WorkingDirectory)) return config.WorkingDirectory;
+        return Path.GetTempPath();
     }
 
     /// <summary>
