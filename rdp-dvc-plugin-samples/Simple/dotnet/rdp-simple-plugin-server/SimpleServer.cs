@@ -6,8 +6,10 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading;
+using System.Threading.Tasks;
 using Rdp.Simple.Plugin.Protocol;
 using RdpBridge.Protocol;
+using RdpBridge.Worker;
 
 namespace Rdp.Simple.Plugin.Server;
 
@@ -33,17 +35,17 @@ internal class SimpleServer
     private IntPtr _readEvent = IntPtr.Zero;
     private IntPtr _writeEvent = IntPtr.Zero;
 
-    // Sequence number
+    // Sequence number (kept for file handle mode ping)
     private uint _sequence = 1;
 
     // Reassembler (DVC-level)
     private readonly DvcReassembler _reassembler = new();
 
-    // Protocol (application-level)
+    // Protocol (application-level) — reassembles fragmented request envelopes
     private readonly MessageReassembler _msgReassembler = new MessageReassembler(msg => Log(msg));
-    private readonly RequestTracker _tracker = new RequestTracker();
-    // 5 KB payload to exercise fragmentation (same size as PingMessage default)
-    private static readonly string _pingData = Convert.ToBase64String(new byte[5120]);
+
+    // Lock for concurrent writes from async dispatch tasks
+    private readonly object _writeLock = new();
 
     // Stop flag
     private volatile bool _stop = false;
@@ -198,39 +200,32 @@ internal class SimpleServer
     {
         Log("Entering WTS API mode (Ctrl+C to exit)...");
 
-        // ── Hello handshake ────────────────────────────────────────────────
-        string helloId = Guid.NewGuid().ToString("D");
-        var helloEnv = RbEnvelope.Request("hello", helloId);
-        if (!SendFramesWts(new System.Collections.Generic.List<byte[]> { FrameCodec.Encode(helloEnv) }))
-        {
-            Log("[Protocol] Failed to send hello");
-            return;
-        }
-        Log($"[Protocol] Sent hello req={helloId.Substring(0, 8)}");
-        _reassembler.Reset();
-        ReadAndHandleResponse_WtsApi();
+        using var dispatcher = new WorkerDispatcher(null, Log);
 
-        // ── Ping loop ──────────────────────────────────────────────────────
+        byte[] buf = new byte[4096];
+        uint cb = 0;
+
         while (!_stop)
         {
             if (_channel == IntPtr.Zero) { Log("Channel closed, exiting"); break; }
 
-            uint seq = _sequence++;
-            long ticks = DateTime.UtcNow.Ticks;
-            string reqId = Guid.NewGuid().ToString("D");
+            if (!NativeMethods.WTSVirtualChannelRead(_channel, WTS_READ_TIMEOUT_MS, buf, (uint)buf.Length, ref cb))
+            {
+                int err = Marshal.GetLastWin32Error();
+                if (err == 1460) continue; // ERROR_TIMEOUT — keep polling
+                Log($"WTSVirtualChannelRead failed: {err}");
+                break;
+            }
 
-            // Build protocol request (payload exercises fragmentation at ~7 KB JSON)
-            var pingPayload = new { seq = (int)seq, utc_ticks = ticks, data = _pingData };
-            var envelope = RbEnvelope.Request("ping", reqId, pingPayload);
-            System.Collections.Generic.IReadOnlyList<byte[]> frames = MessageFragmenter.Fragment(envelope);
+            if (cb == 0) { Log("Channel closed (read 0)"); break; }
+            if (cb < 8) { Log($"[Protocol] Read too few bytes: {cb}"); continue; }
 
-            if (!SendFramesWts(frames)) break;
-            Log($"[Protocol] Sent ping seq={seq}, frames={frames.Count}, req={reqId.Substring(0, 8)}");
+            uint flags = BitConverter.ToUInt32(buf, 4);
+            byte[] payload = new byte[cb - 8];
+            Array.Copy(buf, 8, payload, 0, (int)(cb - 8));
 
-            _reassembler.Reset();
-            if (!ReadAndHandleResponse_WtsApi()) break;
-
-            Thread.Sleep(PING_INTERVAL_MS);
+            if (_reassembler.Push(payload, flags, out byte[] full))
+                HandleReceivedPayload(full, dispatcher);
         }
     }
 
@@ -248,46 +243,6 @@ internal class SimpleServer
         return true;
     }
 
-    private bool ReadAndHandleResponse_WtsApi()
-    {
-        byte[] buf = new byte[4096];
-        uint cb = 0;
-
-        while (true)
-        {
-            if (!NativeMethods.WTSVirtualChannelRead(_channel, WTS_READ_TIMEOUT_MS, buf, (uint)buf.Length, ref cb))
-            {
-                int error = Marshal.GetLastWin32Error();
-                Log($"WTSVirtualChannelRead failed: {error}");
-                return false;
-            }
-
-            if (cb == 0)
-            {
-                Log("Channel closed (read 0)");
-                return false;
-            }
-
-            // WTS API provides CHANNEL_PDU_HEADER (8 bytes) + payload
-            if (cb < 8)
-            {
-                Log($"Read too few bytes: {cb}");
-                continue;
-            }
-
-            uint len = BitConverter.ToUInt32(buf, 0);
-            uint flags = BitConverter.ToUInt32(buf, 4);
-
-            byte[] payload = new byte[cb - 8];
-            Array.Copy(buf, 8, payload, 0, (int)(cb - 8));
-
-            if (_reassembler.Push(payload, flags, out byte[] full))
-            {
-                HandleReceivedPayload(full);
-                return true;
-            }
-        }
-    }
 
     #endregion
 
@@ -394,12 +349,10 @@ internal class SimpleServer
                 break;
             }
 
-            // Process received data
+            // File handle mode: dispatch not wired to Worker; log only
             byte[]? full = _reassembler.PushRead(buf, (int)cb);
             if (full != null && full.Length > 0)
-            {
-                HandleReceivedPayload(full);
-            }
+                Log($"[FileHandle] Received {full.Length} bytes (file handle mode not wired to Worker)");
         }
 
         Log("Read loop exited");
@@ -481,57 +434,35 @@ internal class SimpleServer
 
     private byte[] BuildPingFrame(uint seq)
     {
-        long ticks = UtcTicks100ns();
+        long ticks = DateTime.UtcNow.Ticks;
         var message = PingMessageCodec.CreateMessage(seq, ticks);
         return PingMessageCodec.SerializeWithFraming(message);
     }
 
-    private void HandleReceivedPayload(byte[] data)
+    private void HandleReceivedPayload(byte[] data, WorkerDispatcher dispatcher)
     {
-        if (data == null || data.Length == 0)
-            return;
+        if (data == null || data.Length == 0) return;
 
-        // Decode all protocol frames from the DVC-reassembled payload
         System.Collections.Generic.List<RbEnvelope> frames =
             FrameCodec.DecodeAll(data.AsSpan(), msg => Log(msg));
 
         foreach (RbEnvelope frame in frames)
         {
-            // Push through application-level fragment reassembler
             RbEnvelope? complete = _msgReassembler.Push(frame);
-            if (complete == null) continue; // waiting for more fragments
+            if (complete == null) continue;
 
-            if (complete.MessageType == RbMessageType.Response)
+            Log($"[Protocol] Received op={complete.Operation ?? "?"} req={complete.RequestId.Substring(0, 8)}");
+
+            RbEnvelope captured = complete;
+            _ = Task.Run(async () =>
             {
-                long nowTicks = DateTime.UtcNow.Ticks;
-                double rttMs = -1;
-
-                // Extract utc_ticks from payload to compute RTT
-                if (complete.Payload.HasValue)
-                {
-                    try
-                    {
-                        long sentTicks = complete.Payload.Value.GetProperty("utc_ticks").GetInt64();
-                        rttMs = Math.Max(0, nowTicks - sentTicks) / 10000.0;
-                    }
-                    catch { /* payload may not contain utc_ticks (e.g. hello) */ }
-                }
-
-                if (rttMs >= 0)
-                    Log($"[Protocol] Response op={complete.Operation ?? "?"} req={complete.RequestId.Substring(0, 8)} status={complete.Status} RTT={rttMs:F2} ms");
-                else
-                    Log($"[Protocol] Response op={complete.Operation ?? "?"} req={complete.RequestId.Substring(0, 8)} status={complete.Status}");
-            }
-            else
-            {
-                Log($"[Protocol] Received {complete.MessageType} op={complete.Operation ?? "?"} req={complete.RequestId.Substring(0, 8)}");
-            }
+                RbEnvelope response = await dispatcher.HandleAsync(captured);
+                System.Collections.Generic.IReadOnlyList<byte[]> responseFrames =
+                    MessageFragmenter.Fragment(response);
+                lock (_writeLock)
+                    SendFramesWts(responseFrames);
+            });
         }
-    }
-
-    private static long UtcTicks100ns()
-    {
-        return DateTime.UtcNow.Ticks;
     }
 
     private static void Log(string message)

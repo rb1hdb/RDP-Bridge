@@ -35,6 +35,8 @@
     <ProjectReference Include="..\rdp-simple-plugin-protocol\rdp-simple-plugin-protocol.csproj" />
     <!-- RDP-Bridge application protocol -->
     <ProjectReference Include="..\..\..\..\src\rdp-bridge-protocol\rdp-bridge-protocol.csproj" />
+    <!-- RDP-Bridge Worker (process execution, path validation, inventory) -->
+    <ProjectReference Include="..\..\..\..\src\rdp-bridge-worker\rdp-bridge-worker.csproj" />
   </ItemGroup>
 
 </Project>

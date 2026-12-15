@@ -123,7 +123,7 @@ internal sealed class RdpPlugin : IWTSPlugin, IWTSListenerCallback
 
 /// <summary>
 /// Per-channel callback handler.
-/// Protocol-aware: decodes RbEnvelope frames and sends JSON responses.
+/// Sprint 3 test harness: sends execute/inventory requests to the Worker.
 /// </summary>
 [ComVisible(true)]
 internal sealed class RdpChannelCallback : IWTSVirtualChannelCallback
@@ -133,6 +133,7 @@ internal sealed class RdpChannelCallback : IWTSVirtualChannelCallback
     private readonly Action<string> _log;
     private readonly List<byte> _receiveBuffer = new List<byte>();
     private readonly MessageReassembler _reassembler = new MessageReassembler();
+    private readonly RequestTracker _reqTracker = new RequestTracker();
 
     public RdpChannelCallback(IWTSVirtualChannel channel, int channelId, Action<string> log)
     {
@@ -140,6 +141,7 @@ internal sealed class RdpChannelCallback : IWTSVirtualChannelCallback
         _channelId = channelId;
         _log = log;
         _log($"[Channel-{_channelId}] RdpChannelCallback created");
+        _ = Task.Run(() => StartTestSessionAsync());
     }
 
     public int OnDataReceived(uint cbSize, IntPtr pBuffer)
@@ -182,23 +184,60 @@ internal sealed class RdpChannelCallback : IWTSVirtualChannelCallback
     public int OnClose()
     {
         _log($"[Channel-{_channelId}] OnClose — channel disconnected");
+        _reqTracker.FailAll(new Exception("DVC channel closed"));
+        _reqTracker.Dispose();
         _reassembler.Dispose();
         return 0; // S_OK
     }
 
     private void HandleEnvelope(RbEnvelope envelope)
     {
-        _log($"[Channel-{_channelId}] Received {envelope.MessageType} op={envelope.Operation} req={envelope.RequestId}");
+        if (envelope.MessageType == RbMessageType.Response)
+        {
+            _log($"[Channel-{_channelId}] Response req={envelope.RequestId.Substring(0, 8)} status={envelope.Status}");
+            _reqTracker.Complete(envelope);
+        }
+        else
+        {
+            _log($"[Channel-{_channelId}] Received {envelope.MessageType} op={envelope.Operation} req={envelope.RequestId.Substring(0, 8)}");
+        }
+    }
 
-        var response = RbEnvelope.Response(
-            requestId: envelope.RequestId,
-            status: RbStatus.Completed,
-            payload: envelope.Payload);
+    private async Task StartTestSessionAsync()
+    {
+        await Task.Delay(600); // give server dispatcher time to initialize
+
+        await SendAndLogAsync("execute", new { executable = "hostname.exe", arguments = Array.Empty<string>() }, "hostname");
+        await SendAndLogAsync("execute", new { executable = "whoami.exe",   arguments = Array.Empty<string>() }, "whoami");
+        await SendAndLogAsync("inventory", (object?)null, "inventory");
+    }
+
+    private async Task SendAndLogAsync(string operation, object? payload, string label)
+    {
+        string requestId = Guid.NewGuid().ToString("D");
+        var req = RbEnvelope.Request(operation, requestId, payload);
+
+        var pending = _reqTracker.TrackAsync(requestId, TimeSpan.FromSeconds(60));
 
         System.Collections.Generic.IReadOnlyList<byte[]> frames =
-            MessageFragmenter.Fragment(response, ProtocolConstants.MaxFragmentPayload);
+            MessageFragmenter.Fragment(req, ProtocolConstants.MaxFragmentPayload);
         foreach (var frame in frames)
             WriteFrame(frame);
+
+        _log($"[Channel-{_channelId}] Sent {label} req={requestId.Substring(0, 8)}");
+
+        try
+        {
+            var response = await pending;
+            string payloadText = response.Payload.HasValue
+                ? response.Payload.Value.GetRawText()
+                : "(no payload)";
+            _log($"[Channel-{_channelId}] {label}: status={response.Status} | {payloadText}");
+        }
+        catch (Exception ex)
+        {
+            _log($"[Channel-{_channelId}] {label} error: {ex.Message}");
+        }
     }
 
     private void WriteFrame(byte[] frame)
