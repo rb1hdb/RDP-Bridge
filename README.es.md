@@ -148,6 +148,7 @@ Campos principales:
 ## Documentación
 
 - [Guía de instalación](docs/installation.md)
+- [Referencia de configuración e inicialización](docs/configuration.md)
 - [Guía de uso](docs/usage.md)
 - [Solución de problemas](docs/troubleshooting.md)
 
