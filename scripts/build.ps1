@@ -1,0 +1,63 @@
+<#
+.SYNOPSIS
+    Build all RDP-Bridge components and stage VM binaries.
+.PARAMETER Configuration
+    Build configuration: Release (default) or Debug.
+.EXAMPLE
+    .\build.ps1
+    .\build.ps1 -Configuration Debug
+#>
+param(
+    [string]$Configuration = "Release"
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$root = Split-Path $PSScriptRoot -Parent
+
+function Step([string]$msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
+function Ok([string]$msg)   { Write-Host "    OK  $msg" -ForegroundColor Green }
+function Fail([string]$msg) { Write-Host "    ERR $msg" -ForegroundColor Red; exit 1 }
+
+# --- Prerequisites -------------------------------------------------------
+Step "Checking prerequisites"
+$dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
+if (-not $dotnet) { Fail ".NET SDK not found. Install from https://dotnet.microsoft.com" }
+$ver = (dotnet --version)
+if ($ver -notmatch "^8\.") { Write-Warning "Expected .NET 8, found $ver — continuing anyway" }
+Ok ".NET $ver"
+
+# --- MCP Server (host) ---------------------------------------------------
+Step "Building MCP Server"
+dotnet build "$root\src\rdp-bridge-mcp\rdp-bridge-mcp.csproj" -c $Configuration --nologo -q
+if ($LASTEXITCODE -ne 0) { Fail "MCP Server build failed" }
+Ok "src\rdp-bridge-mcp"
+
+# --- DVC Server (VM, single-file) ----------------------------------------
+Step "Publishing DVC Server for VM"
+dotnet publish "$root\rdp-dvc-plugin-samples\Simple\dotnet\rdp-simple-plugin-server\rdp-simple-plugin-server.csproj" `
+    -c $Configuration -r win-x64 --self-contained true /p:PublishSingleFile=true `
+    -o "$root\vm-share\server-trim" --nologo -q
+if ($LASTEXITCODE -ne 0) { Fail "DVC Server publish failed" }
+Ok "vm-share\server-trim\rdp-simple-plugin-server-csharp.exe"
+
+# --- DVC Client Plugin (host, single-file) --------------------------------
+Step "Publishing DVC Client Plugin"
+dotnet publish "$root\rdp-dvc-plugin-samples\Simple\dotnet\rdp-simple-plugin-client\rdp-simple-plugin-client.csproj" `
+    -c $Configuration -r win-x64 --self-contained true /p:PublishSingleFile=true `
+    -o "$root\vm-share\client-trim" --nologo -q
+if ($LASTEXITCODE -ne 0) { Fail "DVC Client publish failed" }
+Ok "vm-share\client-trim\rdp-simple-plugin-client-csharp.exe"
+
+# --- Summary -------------------------------------------------------------
+Write-Host ""
+Write-Host "Build complete ($Configuration)" -ForegroundColor Green
+Write-Host ""
+Write-Host "  Host:  vm-share\client-trim\rdp-simple-plugin-client-csharp.exe"
+Write-Host "  VM:    vm-share\server-trim\rdp-simple-plugin-server-csharp.exe"
+Write-Host "  MCP:   src\rdp-bridge-mcp\bin\$Configuration\net8.0\"
+Write-Host ""
+Write-Host "Next steps:"
+Write-Host "  1. Run .\scripts\install-client.ps1 on the host"
+Write-Host "  2. Run .\scripts\install-worker.ps1 inside the RDP session on the VM"

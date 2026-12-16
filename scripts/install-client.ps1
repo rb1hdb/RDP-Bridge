@@ -1,0 +1,81 @@
+<#
+.SYNOPSIS
+    Install the RDP-Bridge DVC client plugin on the host.
+    Registers the COM LocalServer and adds it to the current user's startup.
+.PARAMETER ClientExe
+    Path to rdp-simple-plugin-client-csharp.exe (default: vm-share\client-trim\).
+.PARAMETER InstallDir
+    Directory where the client exe will be copied (default: %LOCALAPPDATA%\RDP-Bridge).
+.PARAMETER Machine
+    Register machine-wide (HKLM) instead of per-user (HKCU). Requires admin.
+.EXAMPLE
+    .\install-client.ps1
+    .\install-client.ps1 -Machine
+#>
+param(
+    [string]$ClientExe   = "",
+    [string]$InstallDir  = "$env:LOCALAPPDATA\RDP-Bridge",
+    [switch]$Machine
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$root = Split-Path $PSScriptRoot -Parent
+
+if (-not $ClientExe) {
+    $ClientExe = "$root\vm-share\client-trim\rdp-simple-plugin-client-csharp.exe"
+}
+
+function Step([string]$msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
+function Ok([string]$msg)   { Write-Host "    OK  $msg" -ForegroundColor Green }
+function Fail([string]$msg) { Write-Host "    ERR $msg" -ForegroundColor Red; exit 1 }
+
+# --- Validate source -------------------------------------------------------
+Step "Checking source binary"
+if (-not (Test-Path $ClientExe)) {
+    Fail "Client exe not found: $ClientExe`n    Run .\scripts\build.ps1 first."
+}
+Ok $ClientExe
+
+# --- Copy to install dir ---------------------------------------------------
+Step "Copying to install directory"
+if (-not (Test-Path $InstallDir)) { New-Item -ItemType Directory -Force $InstallDir | Out-Null }
+$dest = "$InstallDir\rdp-simple-plugin-client-csharp.exe"
+Copy-Item $ClientExe $dest -Force
+Ok $dest
+
+# --- Register COM LocalServer ----------------------------------------------
+Step "Registering COM LocalServer"
+$regArgs = @("/register")
+if ($Machine) { $regArgs += "/machine" }
+& $dest @regArgs
+if ($LASTEXITCODE -ne 0) { Fail "COM registration failed (exit $LASTEXITCODE)" }
+Ok "COM registration complete"
+
+# --- Add to startup --------------------------------------------------------
+Step "Adding to startup"
+$startupKey = if ($Machine) {
+    "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
+} else {
+    "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
+}
+Set-ItemProperty -Path $startupKey -Name "RDPBridgeClient" -Value "`"$dest`""
+Ok "Startup entry: RDPBridgeClient"
+
+# --- Start now -------------------------------------------------------------
+Step "Starting client plugin"
+$running = Get-Process rdp-simple-plugin-client-csharp -ErrorAction SilentlyContinue
+if ($running) {
+    Write-Host "    Already running (PID $($running.Id)) — skipping"
+} else {
+    Start-Process $dest -NoNewWindow
+    Start-Sleep -Milliseconds 500
+    $running = Get-Process rdp-simple-plugin-client-csharp -ErrorAction SilentlyContinue
+    if ($running) { Ok "Started (PID $($running.Id))" }
+    else { Write-Warning "Process did not appear — check manually" }
+}
+
+Write-Host ""
+Write-Host "Install complete." -ForegroundColor Green
+Write-Host "  Connect mstsc.exe to the VM and verify with: rdp_status()"
