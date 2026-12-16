@@ -60,7 +60,7 @@ public sealed class RdpBridgeTools(PipeClient pipe)
         string task_id,
         CancellationToken cancellationToken = default)
     {
-        var response = await pipe.SendAsync("task_status", new { task_id }, cancellationToken);
+        var response = await pipe.SendAsync("task_status", new { target_request_id = task_id }, cancellationToken);
         return FormatResponse(response);
     }
 
@@ -73,7 +73,7 @@ public sealed class RdpBridgeTools(PipeClient pipe)
         string task_id,
         CancellationToken cancellationToken = default)
     {
-        var response = await pipe.SendAsync("cancel", new { task_id }, cancellationToken);
+        var response = await pipe.SendAsync("cancel", new { target_request_id = task_id }, cancellationToken);
         return FormatResponse(response);
     }
 

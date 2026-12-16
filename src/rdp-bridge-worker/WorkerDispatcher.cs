@@ -102,6 +102,7 @@ public sealed class WorkerDispatcher : IDisposable
             status:    status,
             payload:   new
             {
+                task_id      = req.RequestId,
                 exit_code    = result.ExitCode,
                 stdout       = result.Stdout,
                 stderr       = result.Stderr,
