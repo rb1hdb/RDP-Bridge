@@ -37,4 +37,30 @@ public sealed class WorkerConfig
     public int ScanDepth { get; set; } = 2;
 
     public static WorkerConfig Default => new();
+
+    /// <summary>
+    /// Loads configuration from a JSON file next to the executable.
+    /// Falls back to Default if the file is absent or malformed.
+    /// </summary>
+    public static WorkerConfig LoadFromFile(string? path = null)
+    {
+        path ??= System.IO.Path.Combine(AppContext.BaseDirectory, "worker-config.json");
+        try
+        {
+            if (!System.IO.File.Exists(path))
+                return Default;
+            var json = System.IO.File.ReadAllText(path);
+            return System.Text.Json.JsonSerializer.Deserialize<WorkerConfig>(json, JsonOptions) ?? Default;
+        }
+        catch
+        {
+            return Default;
+        }
+    }
+
+    private static readonly System.Text.Json.JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip,
+    };
 }

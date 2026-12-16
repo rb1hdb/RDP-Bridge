@@ -200,7 +200,7 @@ internal class SimpleServer
     {
         Log("Entering WTS API mode (Ctrl+C to exit)...");
 
-        using var dispatcher = new WorkerDispatcher(null, Log);
+        using var dispatcher = new WorkerDispatcher(WorkerConfig.LoadFromFile(), Log);
 
         byte[] buf = new byte[4096];
         uint cb = 0;
