@@ -5,16 +5,17 @@ namespace RdpBridge.Worker;
 
 /// <summary>
 /// Routes incoming RbEnvelopes to the appropriate handler and returns a response envelope.
-/// Operations: execute, inventory, cancel, task_status.
+/// Operations: execute, inventory, cancel, task_status, upload, download.
 /// </summary>
 public sealed class WorkerDispatcher : IDisposable
 {
-    private readonly WorkerConfig    _config;
-    private readonly PathValidator   _validator;
-    private readonly ProcessExecutor _executor;
-    private readonly ToolInventory   _inventory;
-    private readonly TaskManager     _tasks;
-    private readonly Action<string>  _log;
+    private readonly WorkerConfig        _config;
+    private readonly PathValidator       _validator;
+    private readonly ProcessExecutor     _executor;
+    private readonly ToolInventory       _inventory;
+    private readonly TaskManager         _tasks;
+    private readonly FileTransferHandler _transfer;
+    private readonly Action<string>      _log;
 
     public WorkerDispatcher(WorkerConfig? config = null, Action<string>? log = null)
     {
@@ -24,6 +25,7 @@ public sealed class WorkerDispatcher : IDisposable
         _executor  = new ProcessExecutor(_config, _validator, _log);
         _inventory = new ToolInventory(_config, _log);
         _tasks     = new TaskManager();
+        _transfer  = new FileTransferHandler(_config, _validator, _log);
     }
 
     /// <summary>
@@ -39,6 +41,8 @@ public sealed class WorkerDispatcher : IDisposable
             "inventory"   => HandleInventory(request),
             "cancel"      => HandleCancel(request),
             "task_status" => HandleTaskStatus(request),
+            "upload"      => await _transfer.HandleUploadAsync(request),
+            "download"    => await _transfer.HandleDownloadAsync(request),
             _             => ErrorResponse(request, "unknown_operation",
                                  $"Unknown operation: {request.Operation}"),
         };

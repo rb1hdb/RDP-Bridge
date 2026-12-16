@@ -13,6 +13,10 @@ public sealed class PathValidator(WorkerConfig config)
         .Select(d => Path.GetFullPath(d).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar)
         .ToArray();
 
+    private readonly string[] _uploadRoots = config.AllowedUploadDirectories
+        .Select(d => Path.GetFullPath(d).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar)
+        .ToArray();
+
     /// <summary>
     /// Returns the canonical absolute path if it is under an allowed directory, or throws.
     /// </summary>
@@ -36,6 +40,39 @@ public sealed class PathValidator(WorkerConfig config)
 
         throw new UnauthorizedAccessException(
             $"Path '{canonical}' is outside all allowed directories.");
+    }
+
+    /// <summary>
+    /// Validates that a destination directory is in AllowedUploadDirectories and that
+    /// fileName is a safe plain filename (no path separators, no traversal).
+    /// Returns the full destination path.
+    /// </summary>
+    public string ValidateUploadDestination(string directory, string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(directory))
+            throw new ArgumentException("Destination directory is empty.");
+
+        if (string.IsNullOrWhiteSpace(fileName))
+            throw new ArgumentException("File name is empty.");
+
+        // Reject path separators, traversal, and other dangerous characters in the file name.
+        if (fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+            fileName.Contains("..") ||
+            fileName.Length > 255)
+            throw new ArgumentException($"File name '{fileName}' is invalid.");
+
+        string canonical = ResolvePhysicalPath(Path.GetFullPath(directory));
+        string root = canonical.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+        bool allowed = _uploadRoots.Any(r =>
+            root.StartsWith(r, StringComparison.OrdinalIgnoreCase) ||
+            root.Equals(r, StringComparison.OrdinalIgnoreCase));
+
+        if (!allowed)
+            throw new UnauthorizedAccessException(
+                $"Upload directory '{canonical}' is not in allowed upload directories.");
+
+        return Path.Combine(canonical, fileName);
     }
 
     /// <summary>

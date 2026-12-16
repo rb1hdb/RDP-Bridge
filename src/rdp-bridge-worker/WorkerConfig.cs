@@ -8,6 +8,13 @@ public sealed class WorkerConfig
     public List<string> AllowedDirectories { get; set; } =
         ["C:\\AIRedTeam\\Tools", "C:\\Windows\\System32"];
 
+    [JsonPropertyName("allowed_upload_directories")]
+    public List<string> AllowedUploadDirectories { get; set; } =
+        ["C:\\AIRedTeam\\Workspace"];
+
+    [JsonPropertyName("max_file_size_bytes")]
+    public long MaxFileSizeBytes { get; set; } = 10 * 1024 * 1024; // 10 MB
+
     [JsonPropertyName("working_directory")]
     public string WorkingDirectory { get; set; } = "C:\\AIRedTeam\\Tools";
 
