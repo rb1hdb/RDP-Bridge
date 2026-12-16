@@ -212,7 +212,7 @@ internal class SimpleServer
             if (!NativeMethods.WTSVirtualChannelRead(_channel, WTS_READ_TIMEOUT_MS, buf, (uint)buf.Length, ref cb))
             {
                 int err = Marshal.GetLastWin32Error();
-                if (err == 1460) continue; // ERROR_TIMEOUT — keep polling
+                if (err == 1460 || err == 996) continue; // ERROR_TIMEOUT or ERROR_IO_INCOMPLETE (overlapped timeout) — keep polling
                 Log($"WTSVirtualChannelRead failed: {err}");
                 break;
             }

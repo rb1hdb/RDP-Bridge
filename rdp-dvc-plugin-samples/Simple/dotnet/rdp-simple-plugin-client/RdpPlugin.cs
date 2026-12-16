@@ -158,6 +158,7 @@ internal sealed class RdpChannelCallback : IWTSVirtualChannelCallback
     {
         _log($"[Channel-{_channelId}] OnClose — DVC channel closed");
         _cts.Cancel();
+        Interlocked.Exchange(ref _pipeServerStarted, 0); // allow next channel connection to start a new pipe server
         _reqTracker.FailAll(new Exception("DVC channel closed"));
         _reqTracker.Dispose();
         _reassembler.Dispose();
@@ -255,7 +256,7 @@ internal sealed class RdpChannelCallback : IWTSVirtualChannelCallback
         new NamedPipeServerStream(
             pipeName:                   PipeName,
             direction:                  PipeDirection.InOut,
-            maxNumberOfServerInstances: MaxPipeInstances,
+            maxNumberOfServerInstances: NamedPipeServerStream.MaxAllowedServerInstances,
             transmissionMode:           PipeTransmissionMode.Byte,
             options:                    PipeOptions.Asynchronous);
 
