@@ -34,7 +34,7 @@ DVC Server (VM · Windows Server)
 RDP-Bridge Worker              src/rdp-bridge-worker/
   │
   ▼
-C:\AIRedTeam\Tools\<tool>
+<vm-tools-dir>\<tool>
 ```
 
 ## MCP Tools
@@ -74,18 +74,22 @@ dotnet publish rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-server `
 
 ### 2 — Deploy server to VM
 
-Copy `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` to the VM and run it
-**inside the RDP session** (it must run in the session, not as a background service outside it).
+Copy `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` to any directory on the VM
+and run it **inside the RDP session** (it must run in the session, not as a background service).
+
+```powershell
+.\install-worker.ps1 -InstallDir <vm-install-dir>
+```
+
+Or start the server manually after copying:
 
 ```
-C:\AIRedTeam\RDP-Bridge\rdp-simple-plugin-server-csharp.exe
+<vm-install-dir>\rdp-simple-plugin-server-csharp.exe
 ```
 
-Create the workspace directory if it does not exist:
-
-```
-mkdir C:\AIRedTeam\Workspace
-```
+Place a `worker-config.json` next to the exe to set allowed directories, timeouts and size
+limits. See `config/worker.example.json` for all options. If the file is absent, built-in
+defaults apply.
 
 ### 3 — Build and run the DVC client plugin (host)
 
@@ -126,14 +130,14 @@ it falls back to built-in defaults.
 
 Key fields:
 
-| Field | Default | Description |
-|---|---|---|
-| `allowed_directories` | `C:\AIRedTeam\Tools`, `C:\Windows\System32` | Directories from which tools may be executed or downloaded |
-| `allowed_upload_directories` | `C:\AIRedTeam\Workspace` | Directories where uploads are accepted |
-| `max_file_size_bytes` | 10 485 760 (10 MB) | Maximum upload/download file size |
-| `default_timeout_seconds` | 300 | Default execution timeout |
-| `max_timeout_seconds` | 1800 | Hard cap on timeout |
-| `max_output_bytes` | 10 485 760 | Maximum stdout+stderr per task |
+| Field | Description |
+|---|---|
+| `allowed_directories` | Directories from which tools may be executed or downloaded |
+| `allowed_upload_directories` | Directories where uploads from the host are accepted |
+| `max_file_size_bytes` | Maximum upload/download file size (default: 10 MB) |
+| `default_timeout_seconds` | Default execution timeout (default: 300 s) |
+| `max_timeout_seconds` | Hard cap on timeout (default: 1800 s) |
+| `max_output_bytes` | Maximum stdout+stderr per task (default: 10 MB) |
 
 ## Security notes
 
@@ -146,8 +150,6 @@ Key fields:
 
 - [Installation guide](docs/installation.md)
 - [Troubleshooting](docs/troubleshooting.md)
-- [Technical specification](docs/project/RDP-Bridge-Especificacao-v1.md)
-- [Sprint planning](docs/project/)
 
 ## License
 

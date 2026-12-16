@@ -34,7 +34,7 @@ DVC Server (VM · Windows Server)
 RDP-Bridge Worker              src/rdp-bridge-worker/
   │
   ▼
-C:\AIRedTeam\Tools\<herramienta>
+<vm-tools-dir>\<herramienta>
 ```
 
 ## Herramientas MCP
@@ -74,18 +74,21 @@ dotnet publish rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-server `
 
 ### 2 — Deploy del servidor en la VM
 
-Copie `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` a la VM y ejecútelo
-**dentro de la sesión RDP** (debe ejecutarse en la sesión, no como servicio en segundo plano).
+Copie `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` a cualquier directorio
+en la VM y ejecútelo **dentro de la sesión RDP** (debe ejecutarse en la sesión, no como servicio).
+
+```powershell
+.\scripts\install-worker.ps1 -InstallDir <vm-install-dir>
+```
+
+O manualmente, después de copiar el exe:
 
 ```
-C:\AIRedTeam\RDP-Bridge\rdp-simple-plugin-server-csharp.exe
+<vm-install-dir>\rdp-simple-plugin-server-csharp.exe
 ```
 
-Cree el directorio de workspace si no existe:
-
-```
-mkdir C:\AIRedTeam\Workspace
-```
+Coloque un `worker-config.json` junto al exe para configurar directorios autorizados,
+timeouts y límites de tamaño. Vea `config/worker.example.json` para todas las opciones.
 
 ### 3 — Build y ejecución del plugin DVC cliente (host)
 
@@ -126,14 +129,14 @@ predeterminados integrados.
 
 Campos principales:
 
-| Campo | Predeterminado | Descripción |
-|---|---|---|
-| `allowed_directories` | `C:\AIRedTeam\Tools`, `C:\Windows\System32` | Directorios desde los que se pueden ejecutar o descargar herramientas |
-| `allowed_upload_directories` | `C:\AIRedTeam\Workspace` | Directorios donde se aceptan cargas |
-| `max_file_size_bytes` | 10 485 760 (10 MB) | Tamaño máximo de archivo para upload/download |
-| `default_timeout_seconds` | 300 | Timeout de ejecución predeterminado |
-| `max_timeout_seconds` | 1800 | Límite máximo de timeout |
-| `max_output_bytes` | 10 485 760 | Máximo de stdout+stderr por tarea |
+| Campo | Descripción |
+|---|---|
+| `allowed_directories` | Directorios desde los que se pueden ejecutar o descargar herramientas |
+| `allowed_upload_directories` | Directorios donde se aceptan cargas desde el host |
+| `max_file_size_bytes` | Tamaño máximo de archivo para upload/download (predeterminado: 10 MB) |
+| `default_timeout_seconds` | Timeout de ejecución predeterminado (predeterminado: 300 s) |
+| `max_timeout_seconds` | Límite máximo de timeout (predeterminado: 1800 s) |
+| `max_output_bytes` | Máximo de stdout+stderr por tarea (predeterminado: 10 MB) |
 
 ## Seguridad
 
@@ -146,8 +149,6 @@ Campos principales:
 
 - [Guía de instalación](docs/installation.md)
 - [Solución de problemas](docs/troubleshooting.md)
-- [Especificación técnica](docs/project/RDP-Bridge-Especificacao-v1.md)
-- [Planificación de sprints](docs/project/)
 
 ## Licencia
 

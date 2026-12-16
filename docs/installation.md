@@ -18,15 +18,21 @@
 From the repository root on the host:
 
 ```powershell
+.\scripts\build.ps1
+```
+
+Or manually:
+
+```powershell
 # MCP Server
 dotnet build src/rdp-bridge-mcp -c Release
 
-# DVC Server (VM binary)
+# DVC Server (VM binary — single-file, self-contained)
 dotnet publish rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-server `
     -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true `
     -o vm-share/server-trim
 
-# DVC Client Plugin (host binary)
+# DVC Client Plugin (host binary — single-file, self-contained)
 dotnet publish rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-client `
     -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true `
     -o vm-share/client-trim
@@ -34,42 +40,24 @@ dotnet publish rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-client `
 
 ---
 
-## 2 — Map a shared drive to the VM (optional but convenient)
+## 2 — Deploy server to the VM
+
+Copy `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` to the VM (any directory).
+
+Inside the RDP session on the VM, run the install script or start the server directly:
 
 ```powershell
-subst V: <repo-root>\vm-share
+# Using the script (run inside the RDP session)
+.\scripts\install-worker.ps1 -InstallDir <vm-install-dir>
 ```
 
-In `Default.rdp`, add `drivestoredirect:s:V:` before connecting.
-Note: `mstsc.exe` overwrites the `.rdp` file on disconnect — reconfigure before reconnecting.
-
----
-
-## 3 — Deploy server to the VM
-
-Inside the RDP session on the VM:
+Or manually:
 
 ```
-# Copy from V:\server-trim\ (or any shared path)
-copy V:\server-trim\rdp-simple-plugin-server-csharp.exe C:\AIRedTeam\RDP-Bridge\
-
-# Create directories
-mkdir C:\AIRedTeam\RDP-Bridge
-mkdir C:\AIRedTeam\Workspace
-
-# Copy and rename configuration
-copy V:\...\config\worker.example.json C:\AIRedTeam\RDP-Bridge\worker-config.json
+<vm-install-dir>\rdp-simple-plugin-server-csharp.exe
 ```
 
-Edit `worker-config.json` to match your environment (paths, timeouts, size limits).
-
-### Start the server
-
-```
-C:\AIRedTeam\RDP-Bridge\rdp-simple-plugin-server-csharp.exe
-```
-
-The server must run **inside the RDP session** — it uses `WTSVirtualChannelOpenEx` which
+The server **must run inside the RDP session** — it uses `WTSVirtualChannelOpenEx` which
 requires a session context. Run it in the foreground or as a scheduled task triggered at
 session logon.
 
@@ -83,13 +71,30 @@ RDP DVC Simple Plugin Server (C#)
 [SimpleServer] Waiting for client connection...
 ```
 
+### Configuration
+
+Copy `config/worker.example.json` to `<vm-install-dir>\worker-config.json` and edit it
+to set your tool directories, workspace, timeouts and size limits. The server loads it on
+startup; if the file is absent it falls back to built-in defaults.
+
 ---
 
-## 4 — Run the DVC client plugin (host)
+## 3 — Install the DVC client plugin (host)
 
 ```powershell
-Start-Process vm-share\client-trim\rdp-simple-plugin-client-csharp.exe `
-    -RedirectStandardOutput client.log -NoNewWindow
+.\scripts\install-client.ps1
+```
+
+This registers the COM LocalServer, adds it to startup, and starts it now.
+
+Or manually:
+
+```powershell
+# Register
+vm-share\client-trim\rdp-simple-plugin-client-csharp.exe /register
+
+# Start
+Start-Process vm-share\client-trim\rdp-simple-plugin-client-csharp.exe -NoNewWindow
 ```
 
 This process establishes the DVC channel on the host side and starts the Named Pipe server
@@ -97,7 +102,7 @@ This process establishes the DVC channel on the host side and starts the Named P
 
 ---
 
-## 5 — Register MCP with Claude Code
+## 4 — Register MCP with Claude Code
 
 ```bash
 claude mcp add rdp-bridge \
@@ -109,7 +114,7 @@ The `-s user` flag registers the server globally for your user account.
 
 ---
 
-## 6 — Verify
+## 5 — Verify
 
 In Claude Code, call:
 
@@ -141,8 +146,8 @@ If you restart `mstsc.exe` or the VM:
 
 ## Update procedure
 
-1. Build new binaries (step 1).
+1. Build new binaries: `.\scripts\build.ps1`
 2. Kill the DVC client plugin on the host.
-3. Copy new server exe to the VM.
-4. Restart server on VM and client plugin on host.
+3. Copy the new server exe to the VM and restart it inside the RDP session.
+4. Start the DVC client plugin on the host: `.\scripts\install-client.ps1`
 5. No MCP server restart needed if only the worker/server changed.

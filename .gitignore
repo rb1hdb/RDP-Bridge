@@ -1,3 +1,7 @@
+# Internal project docs — not for public repos
+CLAUDE.md
+docs/project/
+
 # Build output
 bin/
 obj/

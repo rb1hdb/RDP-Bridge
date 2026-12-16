@@ -1,25 +1,33 @@
 <#
 .SYNOPSIS
-    Install the RDP-Bridge Worker (DVC server) on the VM.
+    Set up the RDP-Bridge Worker (DVC server) on the VM.
     Run this script INSIDE the RDP session on the VM.
 
-    The script copies the server binary and configuration from the host's
-    redirected drive (\\tsclient\V\) to C:\AIRedTeam\RDP-Bridge\.
+    Copy the server binary to InstallDir before running this script,
+    or pass -ServerExe to have the script copy it.
 
-.PARAMETER ServerExe
-    Path to the server binary. Default: \\tsclient\V\server-trim\rdp-simple-plugin-server-csharp.exe
 .PARAMETER InstallDir
-    Installation directory on the VM. Default: C:\AIRedTeam\RDP-Bridge
-.PARAMETER ConfigSource
-    Path to the worker-config.json to deploy. Default: \\tsclient\V\worker-config.json
+    Directory where the server exe lives. Default: C:\RDPBridge
+.PARAMETER ServerExe
+    Optional path to the server binary to copy into InstallDir.
+    Leave empty if the binary is already in place.
+.PARAMETER WorkspaceDir
+    Directory for uploads from the host. Default: <InstallDir>\Workspace
+.PARAMETER ToolsDir
+    Directory that contains the tools to expose. Default: <InstallDir>\Tools
+.PARAMETER ConfigFile
+    Path to a worker-config.json to copy into InstallDir.
+    Leave empty to keep or generate config manually.
 .EXAMPLE
     .\install-worker.ps1
-    .\install-worker.ps1 -InstallDir C:\RDPBridge
+    .\install-worker.ps1 -InstallDir C:\MyTools\Bridge -WorkspaceDir C:\MyTools\Workspace
 #>
 param(
-    [string]$ServerExe    = "\\tsclient\V\server-trim\rdp-simple-plugin-server-csharp.exe",
-    [string]$InstallDir   = "C:\AIRedTeam\RDP-Bridge",
-    [string]$ConfigSource = "\\tsclient\V\worker-config.json"
+    [string]$InstallDir   = "C:\RDPBridge",
+    [string]$ServerExe    = "",
+    [string]$WorkspaceDir = "",
+    [string]$ToolsDir     = "",
+    [string]$ConfigFile   = ""
 )
 
 Set-StrictMode -Version Latest
@@ -29,50 +37,56 @@ function Step([string]$msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 function Ok([string]$msg)   { Write-Host "    OK  $msg" -ForegroundColor Green }
 function Fail([string]$msg) { Write-Host "    ERR $msg" -ForegroundColor Red; exit 1 }
 
-# --- Validate we are inside an RDP session ---------------------------------
+if (-not $WorkspaceDir) { $WorkspaceDir = "$InstallDir\Workspace" }
+if (-not $ToolsDir)     { $ToolsDir     = "$InstallDir\Tools" }
+
+# --- Validate session context ----------------------------------------------
 Step "Checking session context"
 $sessionId = [System.Diagnostics.Process]::GetCurrentProcess().SessionId
-if ($sessionId -eq 0) { Fail "Session 0 detected — run this script inside the RDP session, not as a service." }
+if ($sessionId -eq 0) { Fail "Session 0 detected — run this script inside the RDP session." }
 Ok "Session ID: $sessionId"
 
 # --- Create directories ----------------------------------------------------
 Step "Creating directories"
-foreach ($dir in @($InstallDir, "C:\AIRedTeam\Workspace", "C:\AIRedTeam\Tools\ivy-skills")) {
+foreach ($dir in @($InstallDir, $WorkspaceDir, $ToolsDir)) {
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
     Ok $dir
 }
 
-# --- Copy server binary ----------------------------------------------------
-Step "Copying server binary"
-if (-not (Test-Path $ServerExe)) {
-    Fail "Server exe not found: $ServerExe`n    Ensure the host's V: drive is redirected (drivestoredirect:s:V: in Default.rdp)."
+# --- Copy server binary (optional) -----------------------------------------
+if ($ServerExe) {
+    Step "Copying server binary"
+    if (-not (Test-Path $ServerExe)) { Fail "Server exe not found: $ServerExe" }
+    $destExe = "$InstallDir\rdp-simple-plugin-server-csharp.exe"
+    Get-Process rdp-simple-plugin-server-csharp -ErrorAction SilentlyContinue | Stop-Process -Force
+    Copy-Item $ServerExe $destExe -Force
+    Ok $destExe
 }
-$destExe = "$InstallDir\rdp-simple-plugin-server-csharp.exe"
-# Stop server if running before overwriting
-Get-Process rdp-simple-plugin-server-csharp -ErrorAction SilentlyContinue | Stop-Process -Force
-Copy-Item $ServerExe $destExe -Force
-Ok $destExe
 
-# --- Copy configuration ----------------------------------------------------
-Step "Copying configuration"
-$destConfig = "$InstallDir\worker-config.json"
-if (Test-Path $ConfigSource) {
-    Copy-Item $ConfigSource $destConfig -Force
-    Ok $destConfig
-} elseif (-not (Test-Path $destConfig)) {
-    Write-Warning "Config not found at $ConfigSource and no existing config — server will use built-in defaults."
-} else {
-    Write-Host "    Keeping existing $destConfig"
+# --- Copy configuration (optional) ----------------------------------------
+if ($ConfigFile) {
+    Step "Copying configuration"
+    if (-not (Test-Path $ConfigFile)) { Fail "Config not found: $ConfigFile" }
+    Copy-Item $ConfigFile "$InstallDir\worker-config.json" -Force
+    Ok "$InstallDir\worker-config.json"
+}
+
+# --- Validate server exists -----------------------------------------------
+$exe = "$InstallDir\rdp-simple-plugin-server-csharp.exe"
+if (-not (Test-Path $exe)) {
+    Write-Warning "Server exe not found at $exe"
+    Write-Warning "Copy rdp-simple-plugin-server-csharp.exe to $InstallDir and run the server manually."
+    exit 0
 }
 
 # --- Start server ----------------------------------------------------------
 Step "Starting server"
-Start-Process $destExe -NoNewWindow
+Start-Process $exe -NoNewWindow
 Start-Sleep -Seconds 2
 $proc = Get-Process rdp-simple-plugin-server-csharp -ErrorAction SilentlyContinue
 if ($proc) { Ok "Running (PID $($proc.Id))" }
-else { Write-Warning "Process did not appear — start manually: $destExe" }
+else { Write-Warning "Process did not appear — start manually: $exe" }
 
 Write-Host ""
-Write-Host "Worker install complete." -ForegroundColor Green
+Write-Host "Worker setup complete." -ForegroundColor Green
 Write-Host "  Verify on the host with: rdp_status()"

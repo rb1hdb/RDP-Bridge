@@ -40,7 +40,7 @@ during a build). Tool availability is locked at session start and does not recov
 **Cause:** The Named Pipe `\\.\pipe\RDPBridge` is not open — the DVC client plugin is not
 running.
 
-**Fix:** Start `vm-share/client-trim/rdp-simple-plugin-client-csharp.exe` on the host.
+**Fix:** Start the DVC client plugin executable on the host (see [Installation guide](installation.md), step 3).
 
 ---
 
@@ -66,7 +66,7 @@ running.
 
 **Cause:** The destination directory is not in `allowed_upload_directories`.
 
-**Fix:** Add the directory to `allowed_upload_directories` in `worker-config.json` and restart the server. Default: `C:\AIRedTeam\Workspace`.
+**Fix:** Add the directory to `allowed_upload_directories` in `worker-config.json` on the VM and restart the server.
 
 ---
 
