@@ -5,12 +5,11 @@ namespace RdpBridge.Worker;
 public sealed class WorkerConfig
 {
     [JsonPropertyName("allowed_directories")]
-    // System32 included for test commands (hostname.exe, whoami.exe)
     public List<string> AllowedDirectories { get; set; } =
-        ["C:\\tools", "C:\\CTF\\workspace", "C:\\Windows\\System32"];
+        ["C:\\AIRedTeam\\Tools", "C:\\tools", "C:\\CTF\\workspace", "C:\\Windows\\System32"];
 
     [JsonPropertyName("working_directory")]
-    public string WorkingDirectory { get; set; } = "C:\\tools";
+    public string WorkingDirectory { get; set; } = "C:\\AIRedTeam\\Tools";
 
     [JsonPropertyName("default_timeout_seconds")]
     public int DefaultTimeoutSeconds { get; set; } = 300;
