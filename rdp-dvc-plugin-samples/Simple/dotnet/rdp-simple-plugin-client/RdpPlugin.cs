@@ -5,8 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.IO.Pipes;
 using System.Runtime.InteropServices;
-using System.Security.AccessControl;
-using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using Rdp.Simple.Plugin.Protocol;
@@ -253,26 +251,13 @@ internal sealed class RdpChannelCallback : IWTSVirtualChannelCallback
         }
     }
 
-    private static NamedPipeServerStream CreatePipeServer()
-    {
-        var security    = new PipeSecurity();
-        var currentUser = WindowsIdentity.GetCurrent().User!;
-        security.AddAccessRule(new PipeAccessRule(
-            currentUser,
-            PipeAccessRights.ReadWrite,
-            AccessControlType.Allow));
-
-        // NamedPipeServerStreamAcl.Create is the proper .NET 8 way to pass PipeSecurity
-        return NamedPipeServerStreamAcl.Create(
-            pipeName:                 PipeName,
-            direction:                PipeDirection.InOut,
+    private static NamedPipeServerStream CreatePipeServer() =>
+        new NamedPipeServerStream(
+            pipeName:                   PipeName,
+            direction:                  PipeDirection.InOut,
             maxNumberOfServerInstances: MaxPipeInstances,
-            transmissionMode:         PipeTransmissionMode.Byte,
-            options:                  PipeOptions.Asynchronous,
-            inBufferSize:             0,
-            outBufferSize:            0,
-            pipeSecurity:             security);
-    }
+            transmissionMode:           PipeTransmissionMode.Byte,
+            options:                    PipeOptions.Asynchronous);
 
     #endregion
 

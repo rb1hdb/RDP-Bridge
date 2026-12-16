@@ -27,7 +27,6 @@
 
   <!-- Project Dependencies -->
   <ItemGroup>
-    <PackageReference Include="System.IO.Pipes.AccessControl" Version="5.0.0" />
     <!-- Reference to simple protocol (no protobuf) -->
     <ProjectReference Include="..\rdp-simple-plugin-protocol\rdp-simple-plugin-protocol.csproj" />
     <!-- RDP-Bridge application protocol -->
