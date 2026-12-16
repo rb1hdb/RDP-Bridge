@@ -148,6 +148,7 @@ Campos principais:
 ## Documentação
 
 - [Guia de instalação](docs/installation.md)
+- [Guia de uso](docs/usage.md)
 - [Troubleshooting](docs/troubleshooting.md)
 
 ## Licença

@@ -149,6 +149,7 @@ Key fields:
 ## Documentation
 
 - [Installation guide](docs/installation.md)
+- [Usage guide](docs/usage.md)
 - [Troubleshooting](docs/troubleshooting.md)
 
 ## License
