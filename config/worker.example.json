@@ -1,0 +1,17 @@
+{
+  "allowed_directories": [
+    "C:\\AIRedTeam\\Tools",
+    "C:\\Windows\\System32"
+  ],
+  "allowed_upload_directories": [
+    "C:\\AIRedTeam\\Workspace"
+  ],
+  "working_directory": "C:\\AIRedTeam\\Tools",
+  "max_file_size_bytes": 10485760,
+  "default_timeout_seconds": 300,
+  "max_timeout_seconds": 1800,
+  "max_output_bytes": 10485760,
+  "capture_stdout": true,
+  "capture_stderr": true,
+  "scan_depth": 2
+}

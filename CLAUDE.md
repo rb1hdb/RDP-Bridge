@@ -21,8 +21,10 @@ Claude Code
 
 ## Arquivos neste diretório
 
-- `RDP-Bridge-Especificacao-v1.md` — especificação técnica completa (v1.0, 15/12/2026). **Fonte de verdade** — ler antes de implementar qualquer componente.
-- `RDP-Bridge — Sprint N *.md` — planejamento de cada sprint.
+- `docs/project/RDP-Bridge-Especificacao-v1.md` — especificação técnica completa (v1.0, 15/12/2026). **Fonte de verdade** — ler antes de implementar qualquer componente.
+- `docs/project/Sprint-N-*.md` — planejamento de cada sprint.
+- `docs/installation.md`, `docs/troubleshooting.md` — guias operacionais.
+- `config/worker.example.json` — configuração de referência do Worker.
 
 ## Status atual
 
@@ -73,7 +75,7 @@ JSON UTF-8 com envelope versionado (`protocol_version`, `message_type`, `request
 
 ## Regras de implementação
 
-1. Sempre ler `RDP-Bridge-Especificacao-v1.md` antes de propor ou implementar qualquer componente.
+1. Sempre ler `docs/project/RDP-Bridge-Especificacao-v1.md` antes de propor ou implementar qualquer componente.
 2. Confirmar interfaces COM, contratos e ciclo de vida no código-fonte do projeto Microsoft antes de assumir assinaturas.
 3. Worker: identidade dedicada, menor privilégio, sem execução como `SYSTEM` (Sprint 7).
 4. Validação de caminhos: `Path.GetFullPath` + verificação de prefixo canônico — comparação textual simples não é suficiente.

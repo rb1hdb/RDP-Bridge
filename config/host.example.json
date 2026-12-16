@@ -1,0 +1,5 @@
+{
+  "_comment": "Host-side configuration — reserved for Sprint 6+",
+  "pipe_name": "RDPBridge",
+  "connect_timeout_ms": 5000
+}
