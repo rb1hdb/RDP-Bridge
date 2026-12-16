@@ -76,7 +76,7 @@ public sealed class FileTransferHandler(WorkerConfig config, PathValidator valid
             return Error(req, "invalid_payload", "download requires 'source_path'.");
 
         string canonicalPath;
-        try { canonicalPath = validator.Validate(dp.SourcePath); }
+        try { canonicalPath = validator.ValidateForRead(dp.SourcePath); }
         catch (UnauthorizedAccessException ex) { return Error(req, "path_denied", ex.Message); }
 
         if (!File.Exists(canonicalPath))

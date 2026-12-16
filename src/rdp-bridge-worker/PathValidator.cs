@@ -43,6 +43,30 @@ public sealed class PathValidator(WorkerConfig config)
     }
 
     /// <summary>
+    /// Validates a path for reading (download): checks AllowedDirectories AND AllowedUploadDirectories.
+    /// Returns the canonical path or throws UnauthorizedAccessException.
+    /// </summary>
+    public string ValidateForRead(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            throw new ArgumentException("Path is empty.");
+
+        string full      = Path.GetFullPath(path);
+        string canonical = ResolvePhysicalPath(full);
+
+        foreach (var root in _roots)
+            if (canonical.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                return canonical;
+
+        foreach (var root in _uploadRoots)
+            if (canonical.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                return canonical;
+
+        throw new UnauthorizedAccessException(
+            $"Path '{canonical}' is outside all allowed directories.");
+    }
+
+    /// <summary>
     /// Validates that a destination directory is in AllowedUploadDirectories and that
     /// fileName is a safe plain filename (no path separators, no traversal).
     /// Returns the full destination path.
