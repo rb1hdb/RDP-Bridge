@@ -6,7 +6,7 @@ public sealed class WorkerConfig
 {
     [JsonPropertyName("allowed_directories")]
     public List<string> AllowedDirectories { get; set; } =
-        ["C:\\AIRedTeam\\Tools", "C:\\tools", "C:\\CTF\\workspace", "C:\\Windows\\System32"];
+        ["C:\\AIRedTeam\\Tools", "C:\\Windows\\System32"];
 
     [JsonPropertyName("working_directory")]
     public string WorkingDirectory { get; set; } = "C:\\AIRedTeam\\Tools";
