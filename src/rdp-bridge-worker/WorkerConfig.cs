@@ -6,11 +6,11 @@ public sealed class WorkerConfig
 {
     [JsonPropertyName("allowed_directories")]
     public List<string> AllowedDirectories { get; set; } =
-        ["C:\\AIRedTeam\\Tools", "C:\\Windows\\System32"];
+        ["C:\\AIRedTeam\\Tools", "C:\\Windows\\System32", "C:\\Python314"];
 
     [JsonPropertyName("allowed_upload_directories")]
     public List<string> AllowedUploadDirectories { get; set; } =
-        ["C:\\AIRedTeam\\Workspace"];
+        ["C:\\AIRedTeam\\Workspace", "C:\\AIRedTeam\\Tools\\ivy-skills"];
 
     [JsonPropertyName("max_file_size_bytes")]
     public long MaxFileSizeBytes { get; set; } = 10 * 1024 * 1024; // 10 MB

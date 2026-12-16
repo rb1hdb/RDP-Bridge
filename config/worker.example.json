@@ -1,10 +1,12 @@
 {
   "allowed_directories": [
     "C:\\AIRedTeam\\Tools",
-    "C:\\Windows\\System32"
+    "C:\\Windows\\System32",
+    "C:\\Python314"
   ],
   "allowed_upload_directories": [
-    "C:\\AIRedTeam\\Workspace"
+    "C:\\AIRedTeam\\Workspace",
+    "C:\\AIRedTeam\\Tools\\ivy-skills"
   ],
   "working_directory": "C:\\AIRedTeam\\Tools",
   "max_file_size_bytes": 10485760,
