@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to RDP-Bridge are documented in this file.
+
+## [Unreleased] — v1.0.0
+
+> Hardening (Sprint 7). See [ROADMAP.md](ROADMAP.md).
+
+---
+
+## [0.6.0] — 2026-12-16
+
+**Installation and configuration.**
+
+- `WorkerConfig.LoadFromFile()`: worker reads `worker-config.json` from its own directory at startup; falls back to safe defaults if the file is absent.
+- `config/worker.example.json`: reference configuration with generic paths.
+- `docs/installation.md`: step-by-step installation guide for host and VM.
+- `docs/troubleshooting.md`: common errors and recovery procedures.
+- `README.md` / `README.pt.md` / `README.es.md`: trilingual documentation with badges and generic paths.
+- `scripts/build.ps1`, `install-client.ps1`, `uninstall-client.ps1`, `install-worker.ps1`, `uninstall-worker.ps1`: reproducible build and install scripts.
+- `LICENSE`, `LICENSES/rdp-dvc-plugin-samples.md`: licensing.
+
+## [0.5.0] — 2026-12-15
+
+**File transfer (upload / download).**
+
+- `rdp_upload`: sends a local file to an allowed directory on the VM with SHA-256 integrity verification.
+- `rdp_download`: retrieves a file from the VM to the host.
+- `FileTransferHandler` on the Worker: chunked transfer, hash verification, path validation.
+- Transfer size limit configurable via `max_file_size_bytes`.
+
+## [0.4.0] — 2026-12-14
+
+**MCP server and IPC.**
+
+- `rdp_execute`, `rdp_inventory`, `rdp_task_status`, `rdp_cancel`, `rdp_status` exposed as MCP tools via `ModelContextProtocol` SDK.
+- Named Pipe `\\.\pipe\RDPBridge` as IPC between MCP Server (host) and DVC Client Plugin (loaded by `mstsc.exe`).
+- Async request/response correlation by `request_id`.
+- `rdp_status`: reports whether the DVC channel is open.
+
+## [0.3.0] — 2026-12-13
+
+**Worker.**
+
+- `ProcessExecutor`: launches processes using `ProcessStartInfo.ArgumentList` (no command-line concatenation).
+- `PathValidator`: canonical path resolution with `Path.GetFullPath` + prefix check; resists directory-traversal and symlink attacks.
+- `ToolInventory`: lists executables in `AllowedDirectories` up to `scan_depth`.
+- `TaskManager`: tracks running tasks; supports async polling and cancellation.
+- `WorkerConfig`: typed configuration with defaults.
+
+## [0.2.0] — 2026-12-12
+
+**Protocol and DVC integration.**
+
+- `FrameCodec`: length-prefixed framing (4-byte little-endian header).
+- Fragmentation and reassembly for messages larger than the DVC MTU.
+- Versioned JSON envelope: `protocol_version`, `message_type`, `request_id`, `operation`, `created_at`, `payload`.
+- DVC Client Plugin adapted from the Microsoft reference project; sends frames over the virtual channel.
+- DVC Server adapted to receive frames and dispatch to the Worker.
+
+## [0.1.0] — 2026-12-11
+
+**Base DVC transport.**
+
+- Validated end-to-end DVC communication using the [microsoft/rdp-dvc-plugin-samples](https://github.com/microsoft/rdp-dvc-plugin-samples) Simple .NET example without modifications.
+- Confirmed: COM plugin registration, `mstsc.exe` loads the client plugin, messages flow host → VM and VM → host over an existing RDP session.
+- No SSH, no extra TCP connection between host and VM.

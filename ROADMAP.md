@@ -1,0 +1,63 @@
+# Roadmap
+
+## v1.0.0 — Hardening
+
+**Status:** Planned
+
+Security hardening to reduce the attack surface of the RDP-Bridge Worker and IPC pipe.
+
+### Dedicated service account (VM)
+
+- Create a local `rdpbridge-worker` account on the VM with least privilege (no admin, no interactive login).
+- Grant read/execute on tool directories; read/write on upload workspace only.
+- Configure the Worker to run as `rdpbridge-worker` (Windows scheduled task with `RunAs` or Windows Service with `LogOnAsService`).
+- `rdp_execute whoami.exe` must return `rdpbridge-worker`, not the interactive RDP user.
+- Update `install-worker.ps1` and `uninstall-worker.ps1` to create, configure, and remove the account.
+
+### Named Pipe ACL (host)
+
+- Add explicit `PipeSecurity` to `NamedPipeServerStream` in the DVC Client Plugin, restricting access to the SID of the MCP Server process.
+- Reject connections from other local processes.
+- Update `install-client.ps1` to verify and document the applied ACL.
+
+### Security review
+
+- Confirm logs do not capture stdout/stderr by default (configurable).
+- Confirm process arguments use `ArgumentList`, not command-line concatenation.
+- Confirm path canonicalization covers junctions and symbolic links.
+- Confirm SHA-256 is verified before renaming uploaded temporary files.
+- Confirm no success response is returned without actual confirmation.
+
+### Security documentation (`docs/security.md`)
+
+- Threat model: what RDP-Bridge protects and against what.
+- Identity and privileges: service account, filesystem permissions.
+- IPC: Named Pipe, ACL, protection against unauthorized local clients.
+- Protocol: request correlation, envelope validation.
+- Transfers: hash verification, authorized destinations, size limits.
+- Logs: what is recorded, what is omitted, retention policy.
+- Known limitations and residual risks.
+
+### Acceptance criteria
+
+- [ ] `rdp_execute whoami.exe` returns `rdpbridge-worker`.
+- [ ] Named Pipe rejects a connection from a local process with a different identity.
+- [ ] Worker logs do not contain stdout/stderr by default.
+- [ ] Install scripts create and configure the service account without manual steps.
+- [ ] `docs/security.md` covers threat model and design decisions.
+- [ ] Final security review has no open critical findings.
+
+---
+
+## Out of scope (v1)
+
+The following are explicitly out of scope and will not be addressed in v1:
+
+- Automatic creation or control of RDP sessions.
+- Multi-user concurrent access on the Named Pipe.
+- Active Directory or Group Policy integration.
+- Generic TCP tunneling over RDP.
+- Running commands without logging.
+- Automating GUI-only applications.
+- Supporting multiple VMs simultaneously.
+- Persistent interactive shell.
