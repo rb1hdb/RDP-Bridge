@@ -42,34 +42,34 @@ dotnet publish rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-client `
 
 ## 2 — Deploy server to the VM
 
-Copy `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` to the VM (any directory).
+Copy `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` to any directory on the VM.
+The easiest way is to drag-and-drop it via the RDP Explorer window.
 
-Inside the RDP session on the VM, run the install script or start the server directly:
+Inside the RDP session on the VM, start the server:
 
 ```powershell
-# Using the script (run inside the RDP session)
-.\scripts\install-worker.ps1 -InstallDir <vm-install-dir>
+Start-Process <vm-install-dir>\rdp-simple-plugin-server-csharp.exe -NoNewWindow
 ```
 
-Or manually:
-
-```
-<vm-install-dir>\rdp-simple-plugin-server-csharp.exe
-```
+Or just double-click the exe in Explorer inside the RDP session.
 
 The server **must run inside the RDP session** — it uses `WTSVirtualChannelOpenEx` which
 requires a session context. Run it in the foreground or as a scheduled task triggered at
 session logon.
 
-Expected output:
+Expected output (channel opens immediately if the host client is already running):
 
 ```
 RDP DVC Simple Plugin Server (C#)
 [SimpleServer] Starting SimpleServer (PID=XXXX)
 [SimpleServer] Mode: WTS API
 [SimpleServer] Opening channel 'dvc::sample::simpleplugin'...
-[SimpleServer] Waiting for client connection...
+[SimpleServer] Channel opened successfully
+[SimpleServer] Entering WTS API mode (Ctrl+C to exit)...
 ```
+
+If instead you see `Opening channel...` with no further output, the host client plugin is
+not running yet — complete step 3 and reconnect `mstsc.exe`.
 
 ### Configuration
 

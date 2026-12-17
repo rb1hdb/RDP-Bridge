@@ -80,10 +80,10 @@ Copie `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` para qualquer d
 na VM e execute-o **dentro da sessão RDP** (deve rodar na sessão, não como serviço fora dela).
 
 ```powershell
-.\scripts\install-worker.ps1 -InstallDir <vm-install-dir>
+Start-Process <vm-install-dir>\rdp-simple-plugin-server-csharp.exe -NoNewWindow
 ```
 
-Ou manualmente, após copiar o exe:
+Ou manualmente, após copiar o exe (duplo clique no Explorer dentro da sessão RDP):
 
 ```
 <vm-install-dir>\rdp-simple-plugin-server-csharp.exe
