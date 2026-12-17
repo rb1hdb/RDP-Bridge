@@ -16,6 +16,8 @@
 
 O RDP-Bridge expõe um servidor [Model Context Protocol](https://modelcontextprotocol.io) que permite ao Claude Code executar comandos, transferir arquivos e consultar o inventário de ferramentas em uma VM remota, usando o **RDP Dynamic Virtual Channel** como único transporte.
 
+> **Apenas uso autorizado.** Utilize o RDP-Bridge exclusivamente em sistemas de sua propriedade ou para os quais você tenha permissão escrita explícita para testar. Os autores não se responsabilizam por uso não autorizado ou ilegal.
+
 ## Arquitetura
 
 ```
@@ -143,7 +145,10 @@ Campos principais:
 - O worker valida todos os caminhos com resolução física (`GetFinalPathNameByHandle`) para prevenir escapes via symlink/junction.
 - Nomes de arquivo em uploads são verificados para separadores de caminho e sequências de traversal antes da escrita.
 - Arquivos são gravados em caminho temporário e renomeados atomicamente somente após verificação SHA-256.
-- ACL do Named Pipe e conta de worker dedicada com menor privilégio estão planejados para a Sprint 7.
+- ACL do Named Pipe e conta de worker dedicada com menor privilégio estão planejados para a v1.0.
+
+Veja [`docs/security.md`](docs/security.md) para o threat model completo, controles implementados e limitações conhecidas.
+Para reportar uma vulnerabilidade, consulte [`SECURITY.md`](.github/SECURITY.md).
 
 ## Documentação
 
@@ -151,6 +156,11 @@ Campos principais:
 - [Referência de configuração e inicialização](docs/configuration.md)
 - [Guia de uso](docs/usage.md)
 - [Troubleshooting](docs/troubleshooting.md)
+- [Segurança](docs/security.md)
+
+## Manutenção
+
+Este projeto é mantido para um caso de uso específico e não está ativamente buscando contribuições externas. Sinta-se livre para fazer um fork e adaptá-lo às suas necessidades.
 
 ## Licença
 

@@ -1,25 +1,17 @@
 {
-  // Directories from which tools may be executed or downloaded.
-  // Add any directory that contains executables you want to expose.
   "allowed_directories": [
     "C:\\YourTools\\Tools",
     "C:\\Windows\\System32"
   ],
-  // Directories where uploads from the host are accepted.
   "allowed_upload_directories": [
     "C:\\YourTools\\Workspace"
   ],
-  // Default working directory for tool execution.
   "working_directory": "C:\\YourTools\\Tools",
-  // Maximum upload/download file size in bytes (default: 10 MB).
   "max_file_size_bytes": 10485760,
-  // Default and maximum execution timeouts in seconds.
   "default_timeout_seconds": 300,
   "max_timeout_seconds": 1800,
-  // Maximum stdout+stderr per task in bytes.
   "max_output_bytes": 10485760,
   "capture_stdout": true,
   "capture_stderr": true,
-  // How deep to scan for executables in allowed_directories (rdp_inventory).
   "scan_depth": 2
 }

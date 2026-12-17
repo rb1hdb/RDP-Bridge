@@ -16,6 +16,8 @@
 
 RDP-Bridge exposes a [Model Context Protocol](https://modelcontextprotocol.io) server that lets Claude Code run commands, transfer files, and query tool inventory on a remote VM, using the **RDP Dynamic Virtual Channel** as the sole transport.
 
+> **Authorized use only.** Use RDP-Bridge exclusively on systems you own or have explicit written permission to test. The authors assume no responsibility for unauthorized or illegal use.
+
 ## Architecture
 
 ```
@@ -78,7 +80,7 @@ Copy `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` to any directory
 and run it **inside the RDP session** (it must run in the session, not as a background service).
 
 ```powershell
-.\install-worker.ps1 -InstallDir <vm-install-dir>
+.\scripts\install-worker.ps1 -InstallDir <vm-install-dir>
 ```
 
 Or start the server manually after copying:
@@ -144,7 +146,10 @@ Key fields:
 - The worker validates all paths with physical resolution (`GetFinalPathNameByHandle`) to prevent symlink/junction escapes.
 - File names in uploads are checked for path separators and traversal sequences before the file is written.
 - Files are written to a temporary path and renamed atomically only after SHA-256 verification.
-- Named Pipe ACL and a dedicated low-privilege worker account are planned for Sprint 7.
+- Named Pipe ACL and a dedicated low-privilege worker account are planned for v1.0.
+
+See [`docs/security.md`](docs/security.md) for the full threat model, implemented controls, and known limitations.
+To report a vulnerability, see [`SECURITY.md`](.github/SECURITY.md).
 
 ## Documentation
 
@@ -152,6 +157,11 @@ Key fields:
 - [Configuration & startup reference](docs/configuration.md)
 - [Usage guide](docs/usage.md)
 - [Troubleshooting](docs/troubleshooting.md)
+- [Security](docs/security.md)
+
+## Maintenance
+
+This project is maintained for a specific use case and is not actively seeking external contributions. Feel free to fork and adapt it to your needs.
 
 ## License
 

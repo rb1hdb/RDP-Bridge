@@ -1,0 +1,47 @@
+name: Build
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore src/rdp-bridge-mcp/rdp-bridge-mcp.csproj
+
+      - name: Build — Protocol
+        run: dotnet build src/rdp-bridge-protocol/rdp-bridge-protocol.csproj -c Release --nologo -q
+
+      - name: Build — Worker
+        run: dotnet build src/rdp-bridge-worker/rdp-bridge-worker.csproj -c Release --nologo -q
+
+      - name: Build — MCP Server
+        run: dotnet build src/rdp-bridge-mcp/rdp-bridge-mcp.csproj -c Release --nologo -q
+
+      - name: Publish — DVC Server (VM binary)
+        run: >
+          dotnet publish
+          rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-server/rdp-simple-plugin-server.csproj
+          -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
+          -o vm-share/server-trim --nologo -q
+
+      - name: Publish — DVC Client Plugin
+        run: >
+          dotnet publish
+          rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-client/rdp-simple-plugin-client.csproj
+          -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
+          -o vm-share/client-trim --nologo -q
