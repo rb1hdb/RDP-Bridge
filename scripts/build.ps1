@@ -30,7 +30,7 @@ Ok ".NET $ver"
 
 # --- MCP Server (host) ---------------------------------------------------
 Step "Building MCP Server"
-dotnet build "$root\src\rdp-bridge-mcp\rdp-bridge-mcp.csproj" -c $Configuration --nologo -q
+dotnet build "$root\src\rdp-bridge-mcp\rdp-bridge-mcp.csproj" -c $Configuration --nologo -v q
 if ($LASTEXITCODE -ne 0) { Fail "MCP Server build failed" }
 Ok "src\rdp-bridge-mcp"
 
@@ -38,7 +38,7 @@ Ok "src\rdp-bridge-mcp"
 Step "Publishing DVC Server for VM"
 dotnet publish "$root\rdp-dvc-plugin-samples\Simple\dotnet\rdp-simple-plugin-server\rdp-simple-plugin-server.csproj" `
     -c $Configuration -r win-x64 --self-contained true /p:PublishSingleFile=true `
-    -o "$root\vm-share\server-trim" --nologo -q
+    -o "$root\vm-share\server-trim" --nologo -v q
 if ($LASTEXITCODE -ne 0) { Fail "DVC Server publish failed" }
 Ok "vm-share\server-trim\rdp-simple-plugin-server-csharp.exe"
 
@@ -46,7 +46,7 @@ Ok "vm-share\server-trim\rdp-simple-plugin-server-csharp.exe"
 Step "Publishing DVC Client Plugin"
 dotnet publish "$root\rdp-dvc-plugin-samples\Simple\dotnet\rdp-simple-plugin-client\rdp-simple-plugin-client.csproj" `
     -c $Configuration -r win-x64 --self-contained true /p:PublishSingleFile=true `
-    -o "$root\vm-share\client-trim" --nologo -q
+    -o "$root\vm-share\client-trim" --nologo -v q
 if ($LASTEXITCODE -ne 0) { Fail "DVC Client publish failed" }
 Ok "vm-share\client-trim\rdp-simple-plugin-client-csharp.exe"
 

@@ -24,13 +24,13 @@ jobs:
         run: dotnet restore src/rdp-bridge-mcp/rdp-bridge-mcp.csproj
 
       - name: Build — Protocol
-        run: dotnet build src/rdp-bridge-protocol/rdp-bridge-protocol.csproj -c Release --nologo -q
+        run: dotnet build src/rdp-bridge-protocol/rdp-bridge-protocol.csproj -c Release --nologo -v q
 
       - name: Build — Worker
-        run: dotnet build src/rdp-bridge-worker/rdp-bridge-worker.csproj -c Release --nologo -q
+        run: dotnet build src/rdp-bridge-worker/rdp-bridge-worker.csproj -c Release --nologo -v q
 
       - name: Build — MCP Server
-        run: dotnet build src/rdp-bridge-mcp/rdp-bridge-mcp.csproj -c Release --nologo -q
+        run: dotnet build src/rdp-bridge-mcp/rdp-bridge-mcp.csproj -c Release --nologo -v q
 
       - name: Publish — DVC Server (VM binary)
         run: >
