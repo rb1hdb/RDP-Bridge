@@ -8,6 +8,22 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ---
 
+## [0.6.1] — 2026-12-17
+
+**Restart script and documentation fixes** (Sprint 6 appendix).
+
+- `scripts/restart.ps1`: single command to restart the DVC channel — kills the host client
+  plugin, restarts it, prints the exact VM commands, and polls the Named Pipe until the
+  channel is confirmed up (or times out with a clear error).
+- `docs/installation.md`: updated restart procedure with explicit order and warning that
+  the VM server must be started *after* mstsc loads the client plugin (starting before
+  causes `WTSVirtualChannelOpenEx failed: 31`).
+- `scripts/build.ps1`: fixed `-q` flag (was MSBuild question mode; correct form is `-v q`);
+  fixed Next steps message (removed invalid `install-worker.ps1` reference for the VM).
+- `config/worker.example.json`: removed `//` comments (invalid JSON).
+- `README` / `docs`: removed "VM" assumption from taglines; authorized use disclaimer;
+  `docs/security.md` threat model; `.github/SECURITY.md`; `.github/workflows/build.yml` CI.
+
 ## [0.6.0] — 2026-12-16
 
 **Installation and configuration.**

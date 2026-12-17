@@ -158,6 +158,10 @@ If you restart `mstsc.exe` or the VM, follow this order exactly:
 > *before* the VM server is started. Starting the server first results in
 > `WTSVirtualChannelOpenEx failed: 31` (client not connected).
 
+**Shortcut:** `.\scripts\restart.ps1 -VmInstallDir <vm-install-dir>` automates steps 1–3
+on the host, prints the VM commands at the right moment, and waits for the Named Pipe to
+confirm the channel is up.
+
 ---
 
 ## Update procedure
