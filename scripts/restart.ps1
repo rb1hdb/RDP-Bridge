@@ -61,7 +61,8 @@ Write-Host ""
 Write-Host ("=" * 60) -ForegroundColor DarkCyan
 Write-Host "  ACTION REQUIRED — complete these steps now:" -ForegroundColor White
 Write-Host ""
-Write-Host "  1. Reconnect mstsc.exe to the VM." -ForegroundColor White
+Write-Host "  1. Connect (or reconnect) mstsc.exe to the VM." -ForegroundColor White
+Write-Host "     (This loads the client plugin into the new RDP session.)" -ForegroundColor DarkGray
 Write-Host ""
 Write-Host "  2. Inside the RDP session on the VM, run:" -ForegroundColor White
 Write-Host "       Stop-Process -Name rdp-simple-plugin-server-csharp ``" -ForegroundColor Gray
@@ -70,6 +71,7 @@ Write-Host "       Start-Sleep 1" -ForegroundColor Gray
 Write-Host "       Start-Process '$VmInstallDir\rdp-simple-plugin-server-csharp.exe' -NoNewWindow" -ForegroundColor Gray
 Write-Host ""
 Write-Host "  Expected server output: [SimpleServer] Channel opened successfully" -ForegroundColor DarkGray
+Write-Host "  No further reconnect is needed after step 2." -ForegroundColor DarkGray
 Write-Host ("=" * 60) -ForegroundColor DarkCyan
 Write-Host ""
 
