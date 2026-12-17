@@ -134,13 +134,29 @@ If `channel_open` is `false`, see [Troubleshooting](troubleshooting.md).
 
 ## Restart procedure
 
-If you restart `mstsc.exe` or the VM:
+If you restart `mstsc.exe` or the VM, follow this order exactly:
 
-1. Kill the DVC client plugin process on the host.
-2. Reconnect `mstsc.exe`.
-3. Start the DVC server on the VM inside the new session.
-4. Start the DVC client plugin on the host.
+1. Kill the DVC client plugin process on the host:
+   ```powershell
+   Stop-Process -Name rdp-simple-plugin-client-csharp -Force -ErrorAction SilentlyContinue
+   ```
+2. Start the DVC client plugin on the host:
+   ```powershell
+   Start-Process "$env:LOCALAPPDATA\RDP-Bridge\rdp-simple-plugin-client-csharp.exe" -NoNewWindow
+   ```
+3. Connect (or reconnect) `mstsc.exe` to the VM — this loads the plugin into the session.
+4. Inside the RDP session on the VM, restart the DVC server:
+   ```powershell
+   Stop-Process -Name rdp-simple-plugin-server-csharp -Force -ErrorAction SilentlyContinue
+   Start-Sleep 1
+   Start-Process <vm-install-dir>\rdp-simple-plugin-server-csharp.exe -NoNewWindow
+   ```
+   Expected output: `Channel opened successfully`.
 5. The MCP server reconnects automatically on the next tool call.
+
+> **Order matters:** the host client plugin must be running and `mstsc.exe` must be connected
+> *before* the VM server is started. Starting the server first results in
+> `WTSVirtualChannelOpenEx failed: 31` (client not connected).
 
 ---
 
