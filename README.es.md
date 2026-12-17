@@ -14,7 +14,7 @@
 
 > Ejecuta herramientas en un Windows Server a través de una sesión `mstsc.exe` ya establecida — sin SSH, sin puertos TCP adicionales.
 
-RDP-Bridge expone un servidor [Model Context Protocol](https://modelcontextprotocol.io) que permite a Claude Code ejecutar comandos, transferir archivos y consultar el inventario de herramientas en un Windows Server remoto, usando el **RDP Dynamic Virtual Channel** como único transporte.
+RDP-Bridge expone un servidor [Model Context Protocol](https://modelcontextprotocol.io) que permite a cualquier cliente MCP ejecutar comandos, transferir archivos y consultar el inventario de herramientas en un Windows Server remoto, usando el **RDP Dynamic Virtual Channel** como único transporte.
 
 > **Solo uso autorizado.** Utilice RDP-Bridge exclusivamente en sistemas de su propiedad o para los que tenga permiso escrito explícito para realizar pruebas. Los autores no asumen responsabilidad por uso no autorizado o ilegal.
 
@@ -62,50 +62,45 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 
 ## Inicio rápido
 
-### 1 — Build
+### 1 — Clonar
 
 ```powershell
-# MCP Server (host)
-dotnet build src/rdp-bridge-mcp -c Release
-
-# DVC Server (VM) — binario único, self-contained
-dotnet publish rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-server `
-    -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true `
-    -o vm-share/server-trim
+git clone https://github.com/rb1hdb/rdp-bridge.git
+cd rdp-bridge
 ```
 
-### 2 — Deploy del servidor en la VM
-
-Copie `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` a cualquier directorio
-en la VM y ejecútelo **dentro de la sesión RDP** (debe ejecutarse en la sesión, no como servicio).
+### 2 — Build
 
 ```powershell
-Start-Process <vm-install-dir>\rdp-simple-plugin-server-csharp.exe -NoNewWindow
+.\scripts\build.ps1
 ```
 
-O manualmente, después de copiar el exe (doble clic en el Explorer dentro de la sesión RDP):
+Compila todos los componentes y prepara `vm-share/server-trim/` (exe del servidor + config).
 
-```
-<vm-install-dir>\rdp-simple-plugin-server-csharp.exe
-```
-
-Coloque un `worker-config.json` junto al exe para configurar directorios autorizados,
-timeouts y límites de tamaño. Vea `config/worker.example.json` para todas las opciones.
-
-### 3 — Build y ejecución del plugin DVC cliente (host)
+**Opcional — personalizar la config del worker antes del build:**
 
 ```powershell
-dotnet publish rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-client `
-    -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true `
-    -o vm-share/client-trim
-
-Start-Process vm-share/client-trim/rdp-simple-plugin-client-csharp.exe
+Copy-Item config\worker.example.json config\worker-config.local.json
+# Edite config\worker-config.local.json (defina allowed_directories, etc.)
+.\scripts\build.ps1   # lo copia automáticamente → vm-share\server-trim\worker-config.json
 ```
 
-El proceso cliente debe estar en ejecución mientras `mstsc.exe` tenga una sesión activa.
-Si reinicia `mstsc.exe`, reinicie también el proceso cliente.
+Sin config, solo las herramientas de `C:\Windows\System32` son accesibles en la VM.
 
-### 4 — Registrar el MCP en Claude Code
+### 3 — Instalar el plugin cliente y desplegar el servidor en la VM
+
+```powershell
+.\scripts\install-client.ps1
+```
+
+Siga las instrucciones en pantalla para:
+- Conectar `mstsc.exe` a la VM
+- Copiar `vm-share\server-trim\` a la VM
+- Iniciar el servidor dentro de la sesión RDP
+
+### 4 — Registrar el servidor MCP
+
+**Claude Code:**
 
 ```bash
 claude mcp add rdp-bridge \
@@ -113,9 +108,19 @@ claude mcp add rdp-bridge \
     -s user
 ```
 
+**Otros clientes MCP** — configurar con:
+
+```json
+{
+  "command": "dotnet",
+  "args": ["run", "--project", "src/rdp-bridge-mcp", "--no-build", "-c", "Release"],
+  "cwd": "<raíz-del-repo>"
+}
+```
+
 ### 5 — Verificar
 
-En Claude Code (o en cualquier host MCP):
+En cualquier cliente MCP:
 
 ```
 rdp_status()  →  { "channel_open": true, "channel_id": 1 }

@@ -12,6 +12,9 @@ obj/
 # VM staging folder — binaries, not source
 vm-share/
 
+# Local production config (gitignored — use config/worker.example.json as template)
+config/worker-config.local.json
+
 # NuGet
 *.nupkg
 packages/

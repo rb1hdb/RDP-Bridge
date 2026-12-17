@@ -6,17 +6,16 @@ public sealed class WorkerConfig
 {
     [JsonPropertyName("allowed_directories")]
     public List<string> AllowedDirectories { get; set; } =
-        ["C:\\AIRedTeam\\Tools", "C:\\Windows\\System32", "C:\\Python314"];
+        ["C:\\Windows\\System32"];
 
     [JsonPropertyName("allowed_upload_directories")]
-    public List<string> AllowedUploadDirectories { get; set; } =
-        ["C:\\AIRedTeam\\Workspace", "C:\\AIRedTeam\\Tools\\ivy-skills"];
+    public List<string> AllowedUploadDirectories { get; set; } = [];
 
     [JsonPropertyName("max_file_size_bytes")]
     public long MaxFileSizeBytes { get; set; } = 10 * 1024 * 1024; // 10 MB
 
     [JsonPropertyName("working_directory")]
-    public string WorkingDirectory { get; set; } = "C:\\AIRedTeam\\Tools";
+    public string WorkingDirectory { get; set; } = "C:\\Windows\\System32";
 
     [JsonPropertyName("default_timeout_seconds")]
     public int DefaultTimeoutSeconds { get; set; } = 300;

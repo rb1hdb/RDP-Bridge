@@ -82,12 +82,17 @@ Write-Host ""
 Write-Host "Next steps:" -ForegroundColor White
 Write-Host "  [HOST] 1. Open mstsc.exe and connect to the VM." -ForegroundColor White
 Write-Host "            (mstsc loads the DVC client plugin automatically on connect)" -ForegroundColor DarkGray
-Write-Host "  [VM]   2. Copy vm-share\server-trim\rdp-simple-plugin-server-csharp.exe" -ForegroundColor White
-Write-Host "            to the VM (e.g. C:\RDPBridge\) via RDP clipboard or Explorer." -ForegroundColor DarkGray
-Write-Host "  [VM]   3. Start the server inside the RDP session:" -ForegroundColor White
+Write-Host "  [VM]   2. Copy vm-share\server-trim\ to the VM (e.g. C:\RDPBridge\)" -ForegroundColor White
+Write-Host "            via RDP clipboard or Explorer." -ForegroundColor DarkGray
+Write-Host "            Contents: rdp-simple-plugin-server-csharp.exe  +  worker-config.json" -ForegroundColor DarkGray
+Write-Host "  [VM]   3. (Optional) Edit worker-config.json inside the RDP session to" -ForegroundColor White
+Write-Host "            set allowed_directories, working_directory, etc." -ForegroundColor DarkGray
+Write-Host "            Without it, only C:\Windows\System32 tools are accessible." -ForegroundColor DarkGray
+Write-Host "            Or edit config\worker-config.local.json here and re-run build.ps1." -ForegroundColor DarkGray
+Write-Host "  [VM]   4. Start the server inside the RDP session:" -ForegroundColor White
 Write-Host "            Start-Process 'C:\<vm-install-dir>\rdp-simple-plugin-server-csharp.exe'" -ForegroundColor Gray
 Write-Host "            A new window opens — wait for: [SimpleServer] Channel opened successfully" -ForegroundColor DarkGray
-Write-Host "  [HOST] 4. Open Claude Code in this directory." -ForegroundColor White
+Write-Host "  [HOST] 5. Open Claude Code in this directory." -ForegroundColor White
 Write-Host "            The rdp_* MCP tools are now available (rdp_status, rdp_execute, etc.)" -ForegroundColor DarkGray
 Write-Host ""
 Write-Host "  To restart the channel later: .\scripts\restart.ps1 -VmInstallDir C:\<vm-install-dir>" -ForegroundColor DarkGray

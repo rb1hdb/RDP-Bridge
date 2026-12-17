@@ -5,7 +5,7 @@
 ### Host (Windows 11)
 - .NET 8 SDK
 - `mstsc.exe` (built into Windows — no extra install needed)
-- Claude Code
+- An MCP client (Claude Code or any other)
 
 ### VM (Windows Server)
 - .NET 8 Runtime or SDK
@@ -70,8 +70,9 @@ into the RDP session via COM — the plugin does not need to be restarted separa
 
 ## 4 — Deploy server to the VM
 
-Copy `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` to any directory on the VM.
-The easiest way is to drag-and-drop it via the RDP Explorer window, or copy via RDP clipboard.
+Copy the entire `vm-share/server-trim/` directory to the VM — it contains the server exe
+and the worker config (if you have one). The easiest way is via the RDP Explorer window
+or RDP clipboard.
 
 Inside the RDP session on the VM, start the server:
 
@@ -100,13 +101,24 @@ connected — reconnect and try again.
 
 ### Configuration
 
-Copy `config/worker.example.json` to `<vm-install-dir>\worker-config.json` and edit it
-to set your tool directories, workspace, timeouts and size limits. The server loads it on
-startup; if the file is absent it falls back to built-in defaults.
+The build script automatically stages your local config to `vm-share/server-trim/worker-config.json`
+if `config/worker-config.local.json` exists. To set it up:
+
+```powershell
+Copy-Item config\worker.example.json config\worker-config.local.json
+# Edit config\worker-config.local.json to set allowed_directories, etc.
+.\scripts\build.ps1   # stages it to vm-share\server-trim\worker-config.json
+```
+
+Then copy `vm-share\server-trim\worker-config.json` to the VM together with the exe.
+The server loads `worker-config.json` on startup; if the file is absent it falls back
+to built-in defaults (only `C:\Windows\System32` is accessible).
 
 ---
 
-## 5 — Register MCP with Claude Code
+## 5 — Register MCP server
+
+**Claude Code:**
 
 ```bash
 claude mcp add rdp-bridge \
@@ -116,11 +128,21 @@ claude mcp add rdp-bridge \
 
 The `-s user` flag registers the server globally for your user account.
 
+**Other MCP clients** — configure with:
+
+```json
+{
+  "command": "dotnet",
+  "args": ["run", "--project", "src/rdp-bridge-mcp", "--no-build", "-c", "Release"],
+  "cwd": "<repo-root>"
+}
+```
+
 ---
 
 ## 6 — Verify
 
-In Claude Code, call:
+In any MCP client, call:
 
 ```
 rdp_status()
