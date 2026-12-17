@@ -286,7 +286,7 @@ public sealed class RdpBridgeTools(PipeClient pipe)
         if (response.Payload.HasValue)
             return response.Payload.Value.GetRawText();
 
-        return JsonSerializer.Serialize(new { status = response.Status.ToString().ToLowerInvariant() });
+        return JsonSerializer.Serialize(new { status = (response.Status ?? string.Empty).ToLowerInvariant() });
     }
 
     private static string ComputeSha256Hex(byte[] data)

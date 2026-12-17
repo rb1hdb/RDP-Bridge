@@ -8,6 +8,28 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ---
 
+## [0.6.2] — 2026-12-17
+
+**Script UX and documentation polish** (Sprint 6 appendix, continued).
+
+- `scripts/build.ps1`: kill running MCP server before build (releases DLL lock); simplified
+  Next steps to a single entry.
+- `scripts/install-client.ps1`: start plugin with `-WindowStyle Hidden` (no terminal
+  pollution); Next steps rewritten with explicit `[HOST]`/`[VM]` labels; mstsc connect
+  added as explicit step; server start opens new window so the user sees channel output;
+  `rdp_status()` removed from user-facing steps (MCP-internal); `restart.ps1` reference
+  added for subsequent restarts.
+- `scripts/restart.ps1`: start plugin with `-WindowStyle Hidden`; `[HOST]`/`[VM]` labels
+  in ACTION REQUIRED prompt; pipe detection changed from `Test-Path` to
+  `NamedPipeClientStream.Connect` (the only reliable method on Windows).
+- `docs/installation.md`: installation steps reordered — install client plugin (step 2),
+  connect mstsc (step 3), deploy server to VM (step 4); restart procedure now uses
+  `restart.ps1` as primary method with manual steps in a collapsible section.
+- `src/rdp-bridge-mcp/RdpBridgeTools.cs`: fixed CS8602 — `Status` is `string?`; use
+  `(response.Status ?? string.Empty).ToLowerInvariant()`.
+- `rdp-simple-plugin-client/Program.cs`: fixed IL3000 — replaced `Assembly.Location`
+  (empty in single-file apps) with `Environment.ProcessPath`.
+
 ## [0.6.1] — 2026-12-17
 
 **Restart script and documentation fixes** (Sprint 6 appendix).

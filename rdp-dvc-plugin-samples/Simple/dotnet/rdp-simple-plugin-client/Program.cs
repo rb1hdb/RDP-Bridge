@@ -103,7 +103,8 @@ internal static class Program
             try
             {
                 string exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName
-                    ?? System.Reflection.Assembly.GetExecutingAssembly().Location;
+                    ?? System.Environment.ProcessPath
+                    ?? throw new InvalidOperationException("Cannot determine executable path");
                 RegistryHelper.RegisterLocalServer(RdpPlugin.PluginClsid, exePath, perUser);
                 Console.WriteLine("Registration successful!");
                 return 0;

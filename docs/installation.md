@@ -40,24 +40,51 @@ dotnet publish rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-client `
 
 ---
 
-## 2 — Deploy server to the VM
+## 2 — Install the DVC client plugin (host)
+
+```powershell
+.\scripts\install-client.ps1
+```
+
+This registers the COM LocalServer, adds it to startup, and starts it silently in the
+background. It must be running whenever the RDP session is active.
+
+Or manually:
+
+```powershell
+# Register
+vm-share\client-trim\rdp-simple-plugin-client-csharp.exe /register
+
+# Start (hidden — no terminal window)
+Start-Process vm-share\client-trim\rdp-simple-plugin-client-csharp.exe -WindowStyle Hidden
+```
+
+---
+
+## 3 — Connect mstsc.exe to the VM (host)
+
+Open `mstsc.exe` and connect to the VM. This loads the DVC client plugin automatically
+into the RDP session via COM — the plugin does not need to be restarted separately.
+
+---
+
+## 4 — Deploy server to the VM
 
 Copy `vm-share/server-trim/rdp-simple-plugin-server-csharp.exe` to any directory on the VM.
-The easiest way is to drag-and-drop it via the RDP Explorer window.
+The easiest way is to drag-and-drop it via the RDP Explorer window, or copy via RDP clipboard.
 
 Inside the RDP session on the VM, start the server:
 
 ```powershell
-Start-Process <vm-install-dir>\rdp-simple-plugin-server-csharp.exe -NoNewWindow
+Start-Process <vm-install-dir>\rdp-simple-plugin-server-csharp.exe
 ```
 
-Or just double-click the exe in Explorer inside the RDP session.
+Or double-click the exe in Explorer inside the RDP session.
 
 The server **must run inside the RDP session** — it uses `WTSVirtualChannelOpenEx` which
-requires a session context. Run it in the foreground or as a scheduled task triggered at
-session logon.
+requires a session context.
 
-Expected output (channel opens immediately if the host client is already running):
+Expected output (a new console window opens):
 
 ```
 RDP DVC Simple Plugin Server (C#)
@@ -68,8 +95,8 @@ RDP DVC Simple Plugin Server (C#)
 [SimpleServer] Entering WTS API mode (Ctrl+C to exit)...
 ```
 
-If instead you see `Opening channel...` with no further output, the host client plugin is
-not running yet — complete step 3 and reconnect `mstsc.exe`.
+If instead you see `Opening channel...` with no further output, `mstsc.exe` is not yet
+connected — reconnect and try again.
 
 ### Configuration
 
@@ -79,30 +106,7 @@ startup; if the file is absent it falls back to built-in defaults.
 
 ---
 
-## 3 — Install the DVC client plugin (host)
-
-```powershell
-.\scripts\install-client.ps1
-```
-
-This registers the COM LocalServer, adds it to startup, and starts it now.
-
-Or manually:
-
-```powershell
-# Register
-vm-share\client-trim\rdp-simple-plugin-client-csharp.exe /register
-
-# Start
-Start-Process vm-share\client-trim\rdp-simple-plugin-client-csharp.exe -NoNewWindow
-```
-
-This process establishes the DVC channel on the host side and starts the Named Pipe server
-(`\\.\pipe\RDPBridge`). It must be running whenever the RDP session is active.
-
----
-
-## 4 — Register MCP with Claude Code
+## 5 — Register MCP with Claude Code
 
 ```bash
 claude mcp add rdp-bridge \
@@ -114,7 +118,7 @@ The `-s user` flag registers the server globally for your user account.
 
 ---
 
-## 5 — Verify
+## 6 — Verify
 
 In Claude Code, call:
 
@@ -134,33 +138,41 @@ If `channel_open` is `false`, see [Troubleshooting](troubleshooting.md).
 
 ## Restart procedure
 
-If you restart `mstsc.exe` or the VM, follow this order exactly:
+If you restart `mstsc.exe` or the VM, run on the **host**:
 
-1. Kill the DVC client plugin process on the host:
+```powershell
+.\scripts\restart.ps1 -VmInstallDir <vm-install-dir>
+```
+
+The script kills and restarts the host client plugin, then prints the exact steps to
+complete on the VM and waits for the Named Pipe to confirm the channel is up.
+
+> **Order matters:** the host client plugin must be running and `mstsc.exe` must be
+> connected *before* the VM server is started. Starting the server first results in
+> `WTSVirtualChannelOpenEx failed: 31` (client not connected).
+
+<details>
+<summary>Manual steps (without restart.ps1)</summary>
+
+1. **[HOST]** Kill the DVC client plugin:
    ```powershell
    Stop-Process -Name rdp-simple-plugin-client-csharp -Force -ErrorAction SilentlyContinue
    ```
-2. Start the DVC client plugin on the host:
+2. **[HOST]** Start the DVC client plugin:
    ```powershell
-   Start-Process "$env:LOCALAPPDATA\RDP-Bridge\rdp-simple-plugin-client-csharp.exe" -NoNewWindow
+   Start-Process "$env:LOCALAPPDATA\RDP-Bridge\rdp-simple-plugin-client-csharp.exe" -WindowStyle Hidden
    ```
-3. Connect (or reconnect) `mstsc.exe` to the VM — this loads the plugin into the session.
-4. Inside the RDP session on the VM, restart the DVC server:
+3. **[HOST]** Connect (or reconnect) `mstsc.exe` — this loads the plugin into the session.
+4. **[VM]** Inside the RDP session, restart the DVC server:
    ```powershell
    Stop-Process -Name rdp-simple-plugin-server-csharp -Force -ErrorAction SilentlyContinue
    Start-Sleep 1
-   Start-Process <vm-install-dir>\rdp-simple-plugin-server-csharp.exe -NoNewWindow
+   Start-Process <vm-install-dir>\rdp-simple-plugin-server-csharp.exe
    ```
-   Expected output: `Channel opened successfully`.
+   Expected output: `[SimpleServer] Channel opened successfully`.
 5. The MCP server reconnects automatically on the next tool call.
 
-> **Order matters:** the host client plugin must be running and `mstsc.exe` must be connected
-> *before* the VM server is started. Starting the server first results in
-> `WTSVirtualChannelOpenEx failed: 31` (client not connected).
-
-**Shortcut:** `.\scripts\restart.ps1 -VmInstallDir <vm-install-dir>` automates steps 1–3
-on the host, prints the VM commands at the right moment, and waits for the Named Pipe to
-confirm the channel is up.
+</details>
 
 ---
 
