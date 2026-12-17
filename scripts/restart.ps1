@@ -50,7 +50,7 @@ Ok $exe
 
 # --- 3. Start client plugin --------------------------------------------------
 Step "Starting client plugin"
-Start-Process $exe -NoNewWindow
+Start-Process $exe -WindowStyle Hidden
 Start-Sleep -Milliseconds 800
 $proc = Get-Process rdp-simple-plugin-client-csharp -ErrorAction SilentlyContinue
 if (-not $proc) { Fail "Plugin process did not appear after start" }
@@ -61,10 +61,10 @@ Write-Host ""
 Write-Host ("=" * 60) -ForegroundColor DarkCyan
 Write-Host "  ACTION REQUIRED — complete these steps now:" -ForegroundColor White
 Write-Host ""
-Write-Host "  1. Connect (or reconnect) mstsc.exe to the VM." -ForegroundColor White
-Write-Host "     (This loads the client plugin into the new RDP session.)" -ForegroundColor DarkGray
+Write-Host "  [HOST] 1. Connect (or reconnect) mstsc.exe to the VM." -ForegroundColor White
+Write-Host "            (This loads the client plugin into the new RDP session.)" -ForegroundColor DarkGray
 Write-Host ""
-Write-Host "  2. Inside the RDP session on the VM, run:" -ForegroundColor White
+Write-Host "  [VM]   2. Inside the RDP session, run:" -ForegroundColor White
 Write-Host "       Stop-Process -Name rdp-simple-plugin-server-csharp ``" -ForegroundColor Gray
 Write-Host "                    -Force -ErrorAction SilentlyContinue" -ForegroundColor Gray
 Write-Host "       Start-Sleep 1" -ForegroundColor Gray
@@ -81,8 +81,18 @@ $elapsed = 0
 $interval = 2
 
 while ($elapsed -lt $TimeoutSeconds) {
-    if (Test-Path $pipe) {
-        Ok "Named Pipe detected after ${elapsed}s — channel is up!"
+    $found = $false
+    try {
+        $client = [System.IO.Pipes.NamedPipeClientStream]::new('.', 'RDPBridge',
+            [System.IO.Pipes.PipeDirection]::InOut,
+            [System.IO.Pipes.PipeOptions]::None)
+        $client.Connect(300)
+        $client.Dispose()
+        $found = $true
+    } catch { }
+
+    if ($found) {
+        Ok "Named Pipe connected after ${elapsed}s — channel is up!"
         Write-Host ""
         Write-Host "  RDP-Bridge ready. Verify: rdp_status()" -ForegroundColor Green
         exit 0

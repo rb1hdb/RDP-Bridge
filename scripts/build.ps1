@@ -28,6 +28,15 @@ $ver = (dotnet --version)
 if ($ver -notmatch "^8\.") { Write-Warning "Expected .NET 8, found $ver — continuing anyway" }
 Ok ".NET $ver"
 
+# --- Stop MCP server if running (it locks the DLL during rebuild) --------
+$mcpProc = Get-Process rdp-bridge-mcp -ErrorAction SilentlyContinue
+if ($mcpProc) {
+    Step "Stopping MCP Server (holds DLL lock during rebuild)"
+    $mcpProc | Stop-Process -Force
+    Start-Sleep -Milliseconds 500
+    Ok "Stopped (PID $($mcpProc.Id)) — Claude Code will restart it on next use"
+}
+
 # --- MCP Server (host) ---------------------------------------------------
 Step "Building MCP Server"
 dotnet build "$root\src\rdp-bridge-mcp\rdp-bridge-mcp.csproj" -c $Configuration --nologo -v q
@@ -59,6 +68,4 @@ Write-Host "  VM:    vm-share\server-trim\rdp-simple-plugin-server-csharp.exe"
 Write-Host "  MCP:   src\rdp-bridge-mcp\bin\$Configuration\net8.0\"
 Write-Host ""
 Write-Host "Next steps:"
-Write-Host "  1. Run .\scripts\install-client.ps1 on the host"
-Write-Host "  2. Copy vm-share\server-trim\rdp-simple-plugin-server-csharp.exe to the VM"
-Write-Host "     and start it inside the RDP session"
+Write-Host "  [HOST] .\scripts\install-client.ps1   (follow the prompts for VM steps)"

@@ -69,7 +69,7 @@ $running = Get-Process rdp-simple-plugin-client-csharp -ErrorAction SilentlyCont
 if ($running) {
     Write-Host "    Already running (PID $($running.Id)) — skipping"
 } else {
-    Start-Process $dest -NoNewWindow
+    Start-Process $dest -WindowStyle Hidden
     Start-Sleep -Milliseconds 500
     $running = Get-Process rdp-simple-plugin-client-csharp -ErrorAction SilentlyContinue
     if ($running) { Ok "Started (PID $($running.Id))" }
@@ -78,4 +78,16 @@ if ($running) {
 
 Write-Host ""
 Write-Host "Install complete." -ForegroundColor Green
-Write-Host "  Connect mstsc.exe to the VM and verify with: rdp_status()"
+Write-Host ""
+Write-Host "Next steps:" -ForegroundColor White
+Write-Host "  [HOST] 1. Open mstsc.exe and connect to the VM." -ForegroundColor White
+Write-Host "            (mstsc loads the DVC client plugin automatically on connect)" -ForegroundColor DarkGray
+Write-Host "  [VM]   2. Copy vm-share\server-trim\rdp-simple-plugin-server-csharp.exe" -ForegroundColor White
+Write-Host "            to the VM (e.g. C:\RDPBridge\) via RDP clipboard or Explorer." -ForegroundColor DarkGray
+Write-Host "  [VM]   3. Start the server inside the RDP session:" -ForegroundColor White
+Write-Host "            Start-Process 'C:\<vm-install-dir>\rdp-simple-plugin-server-csharp.exe'" -ForegroundColor Gray
+Write-Host "            A new window opens — wait for: [SimpleServer] Channel opened successfully" -ForegroundColor DarkGray
+Write-Host "  [HOST] 4. Open Claude Code in this directory." -ForegroundColor White
+Write-Host "            The rdp_* MCP tools are now available (rdp_status, rdp_execute, etc.)" -ForegroundColor DarkGray
+Write-Host ""
+Write-Host "  To restart the channel later: .\scripts\restart.ps1 -VmInstallDir C:\<vm-install-dir>" -ForegroundColor DarkGray
