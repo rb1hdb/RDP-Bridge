@@ -12,9 +12,9 @@
 [![MCP](https://img.shields.io/badge/MCP-compatible-00A67E?logo=anthropic&logoColor=white)](https://modelcontextprotocol.io)
 [![Transport](https://img.shields.io/badge/transport-RDP%20DVC-1E3A5F)](https://github.com/microsoft/rdp-dvc-plugin-samples)
 
-> Execute ferramentas em uma VM Windows Server através de uma sessão `mstsc.exe` já estabelecida — sem SSH, sem portas TCP extras.
+> Execute ferramentas em um Windows Server através de uma sessão `mstsc.exe` já estabelecida — sem SSH, sem portas TCP extras.
 
-O RDP-Bridge expõe um servidor [Model Context Protocol](https://modelcontextprotocol.io) que permite ao Claude Code executar comandos, transferir arquivos e consultar o inventário de ferramentas em uma VM remota, usando o **RDP Dynamic Virtual Channel** como único transporte.
+O RDP-Bridge expõe um servidor [Model Context Protocol](https://modelcontextprotocol.io) que permite ao Claude Code executar comandos, transferir arquivos e consultar o inventário de ferramentas em um Windows Server remoto, usando o **RDP Dynamic Virtual Channel** como único transporte.
 
 > **Apenas uso autorizado.** Utilize o RDP-Bridge exclusivamente em sistemas de sua propriedade ou para os quais você tenha permissão escrita explícita para testar. Os autores não se responsabilizam por uso não autorizado ou ilegal.
 

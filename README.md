@@ -12,9 +12,9 @@
 [![MCP](https://img.shields.io/badge/MCP-compatible-00A67E?logo=anthropic&logoColor=white)](https://modelcontextprotocol.io)
 [![Transport](https://img.shields.io/badge/transport-RDP%20DVC-1E3A5F)](https://github.com/microsoft/rdp-dvc-plugin-samples)
 
-> Execute tools inside a Windows Server VM through an existing `mstsc.exe` RDP session — no SSH, no extra TCP ports.
+> Execute tools inside a Windows Server through an existing `mstsc.exe` RDP session — no SSH, no extra TCP ports.
 
-RDP-Bridge exposes a [Model Context Protocol](https://modelcontextprotocol.io) server that lets Claude Code run commands, transfer files, and query tool inventory on a remote VM, using the **RDP Dynamic Virtual Channel** as the sole transport.
+RDP-Bridge exposes a [Model Context Protocol](https://modelcontextprotocol.io) server that lets Claude Code run commands, transfer files, and query tool inventory on a remote Windows Server, using the **RDP Dynamic Virtual Channel** as the sole transport.
 
 > **Authorized use only.** Use RDP-Bridge exclusively on systems you own or have explicit written permission to test. The authors assume no responsibility for unauthorized or illegal use.
 
@@ -30,7 +30,7 @@ RDP-Bridge MCP Server          src/rdp-bridge-mcp/
 DVC Client Plugin              rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-client/
   │  RDP Dynamic Virtual Channel  (existing mstsc.exe session)
   ▼
-DVC Server (VM · Windows Server)
+DVC Server (Windows Server)
   │
   ▼
 RDP-Bridge Worker              src/rdp-bridge-worker/
