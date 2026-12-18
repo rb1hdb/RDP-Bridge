@@ -93,10 +93,17 @@ Sin config, solo las herramientas de `C:\Windows\System32` son accesibles en la 
 .\scripts\install-client.ps1
 ```
 
-Siga las instrucciones en pantalla para:
-- Conectar `mstsc.exe` a la VM
-- Copiar `vm-share\server-trim\` a la VM
-- Iniciar el servidor dentro de la sesión RDP
+Esto instala e inicia el plugin cliente DVC en el **host**. Luego, dentro de la sesión
+RDP, despliegue e inicie el servidor en la **VM**:
+
+1. Conecte `mstsc.exe` a la VM (carga el plugin cliente automáticamente al conectar).
+2. Copie `vm-share\server-trim\` a la VM (p. ej. `C:\RDPBridge\`) vía portapapeles RDP
+   o Explorer. Contiene el exe del servidor y `worker-config.json`.
+3. Inicie el servidor dentro de la sesión RDP:
+   ```powershell
+   Start-Process C:\RDPBridge\rdp-simple-plugin-server-csharp.exe
+   ```
+   Espere `[SimpleServer] Channel opened successfully` en la nueva ventana de consola.
 
 ### 4 — Registrar el servidor MCP
 

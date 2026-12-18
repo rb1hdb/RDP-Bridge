@@ -92,10 +92,18 @@ Copy-Item config\worker.example.json config\worker-config.local.json
 .\scripts\install-client.ps1
 ```
 
-Follow the on-screen instructions to:
-- Connect `mstsc.exe` to the VM
-- Copy `vm-share\server-trim\` to the VM (or extract `rdp-bridge-vm.zip` from the Release)
-- Start the server inside the RDP session
+This installs and starts the DVC client plugin on the **host**. Then, inside the RDP
+session, deploy and start the server on the **VM**:
+
+1. Connect `mstsc.exe` to the VM (loads the client plugin automatically on connect).
+2. Copy `vm-share\server-trim\` to the VM (e.g. `C:\RDPBridge\`) via RDP clipboard or
+   Explorer (or extract `rdp-bridge-vm.zip` from the Release). Contains the server exe
+   and `worker-config.json`.
+3. Start the server inside the RDP session:
+   ```powershell
+   Start-Process C:\RDPBridge\rdp-simple-plugin-server-csharp.exe
+   ```
+   Wait for `[SimpleServer] Channel opened successfully` in the new console window.
 
 ### 3 — Register the MCP server
 
