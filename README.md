@@ -58,7 +58,7 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 | Host OS | Windows 11 x64 |
 | VM OS | Windows Server (any edition with RDP) |
 | Runtime | .NET 8 SDK (host and VM) |
-| PowerShell | 7+ (required to run `scripts/*.ps1`; PS5 fails to parse them) |
+| PowerShell | 5.1+ (built into Windows 11 — no extra install needed) |
 | RDP client | `mstsc.exe` with an active session to the VM |
 
 ## Quick Start

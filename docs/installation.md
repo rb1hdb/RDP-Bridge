@@ -3,7 +3,7 @@
 ## Prerequisites
 
 ### Host (Windows 11)
-- PowerShell 7+ (`winget install Microsoft.PowerShell` — required to run the build scripts)
+- PowerShell 5.1+ (built into Windows 11 — no extra install needed)
 - .NET 8 SDK (`winget install Microsoft.DotNet.SDK.8`)
 - `mstsc.exe` (built into Windows — no extra install needed)
 - An MCP client (Claude Code or any other)
