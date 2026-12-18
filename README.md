@@ -63,20 +63,16 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 
 ## Quick Start
 
-### 1 — Clone
+> **No .NET SDK?** Download the pre-built binaries from the latest
+> [Release](https://github.com/rb1hdb/rdp-bridge/releases/latest) and skip to step 2.
+
+### 1 — Clone and build
 
 ```powershell
 git clone https://github.com/rb1hdb/rdp-bridge.git
 cd rdp-bridge
-```
-
-### 2 — Build
-
-```powershell
 .\scripts\build.ps1
 ```
-
-This builds all components and stages `vm-share/server-trim/` (server exe + config).
 
 **Recommended — set up a worker config before building:**
 
@@ -90,7 +86,7 @@ Copy-Item config\worker.example.json config\worker-config.local.json
 > means `rdp_inventory` returns hundreds of system binaries and your own tools are
 > unreachable. Add your tool directory to get a clean, useful inventory.
 
-### 3 — Install client plugin & deploy server to VM
+### 2 — Install client plugin & deploy server to VM
 
 ```powershell
 .\scripts\install-client.ps1
@@ -98,17 +94,23 @@ Copy-Item config\worker.example.json config\worker-config.local.json
 
 Follow the on-screen instructions to:
 - Connect `mstsc.exe` to the VM
-- Copy `vm-share\server-trim\` to the VM
+- Copy `vm-share\server-trim\` to the VM (or extract `rdp-bridge-vm.zip` from the Release)
 - Start the server inside the RDP session
 
-### 4 — Register the MCP server
+### 3 — Register the MCP server
 
-**Claude Code:**
+**From source (requires .NET 8 SDK):**
 
 ```bash
 claude mcp add rdp-bridge \
     dotnet run --project src/rdp-bridge-mcp --no-build -c Release \
     -s user
+```
+
+**From pre-built exe (no SDK needed — download `rdp-bridge-mcp.exe` from Releases):**
+
+```bash
+claude mcp add rdp-bridge "C:\path\to\rdp-bridge-mcp.exe" -s user
 ```
 
 **Other MCP clients** — configure with:
@@ -121,7 +123,7 @@ claude mcp add rdp-bridge \
 }
 ```
 
-### 5 — Verify
+### 4 — Verify
 
 In any MCP client:
 
