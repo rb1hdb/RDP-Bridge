@@ -1,0 +1,22 @@
+# Force Windows line endings for PowerShell scripts so they parse correctly on PS5
+*.ps1  text  eol=crlf
+*.psm1 text  eol=crlf
+*.psd1 text  eol=crlf
+
+# Standard text files — LF
+*.md   text  eol=lf
+*.json text  eol=lf
+*.xml  text  eol=lf
+*.yml  text  eol=lf
+*.yaml text  eol=lf
+*.cs   text  eol=lf
+*.csproj text eol=lf
+*.sln  text  eol=lf
+*.sh   text  eol=lf
+
+# Binaries — no diff, no eol conversion
+*.exe  binary
+*.dll  binary
+*.png  binary
+*.jpg  binary
+*.zip  binary

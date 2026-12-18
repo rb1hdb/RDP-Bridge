@@ -1,7 +1,6 @@
 {
   "allowed_directories": [
-    "C:\\YourTools\\Tools",
-    "C:\\Windows\\System32"
+    "C:\\YourTools\\Tools"
   ],
   "allowed_upload_directories": [
     "C:\\YourTools\\Workspace"

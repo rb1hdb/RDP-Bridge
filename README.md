@@ -58,6 +58,7 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 | Host OS | Windows 11 x64 |
 | VM OS | Windows Server (any edition with RDP) |
 | Runtime | .NET 8 SDK (host and VM) |
+| PowerShell | 7+ (required to run `scripts/*.ps1`; PS5 fails to parse them) |
 | RDP client | `mstsc.exe` with an active session to the VM |
 
 ## Quick Start
@@ -77,15 +78,17 @@ cd rdp-bridge
 
 This builds all components and stages `vm-share/server-trim/` (server exe + config).
 
-**Optional — customize worker config before building:**
+**Recommended — set up a worker config before building:**
 
 ```powershell
 Copy-Item config\worker.example.json config\worker-config.local.json
-# Edit config\worker-config.local.json (set allowed_directories, etc.)
+# Edit config\worker-config.local.json: replace C:\YourTools with your actual tool paths
 .\scripts\build.ps1   # automatically stages it → vm-share\server-trim\worker-config.json
 ```
 
-Without a config, only `C:\Windows\System32` tools are accessible on the VM.
+> **Why bother?** Without a config the worker only allows `C:\Windows\System32`, which
+> means `rdp_inventory` returns hundreds of system binaries and your own tools are
+> unreachable. Add your tool directory to get a clean, useful inventory.
 
 ### 3 — Install client plugin & deploy server to VM
 

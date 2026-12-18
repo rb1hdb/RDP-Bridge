@@ -3,7 +3,8 @@
 ## Prerequisites
 
 ### Host (Windows 11)
-- .NET 8 SDK
+- PowerShell 7+ (`winget install Microsoft.PowerShell` — required to run the build scripts)
+- .NET 8 SDK (`winget install Microsoft.DotNet.SDK.8`)
 - `mstsc.exe` (built into Windows — no extra install needed)
 - An MCP client (Claude Code or any other)
 
@@ -102,11 +103,13 @@ connected — reconnect and try again.
 ### Configuration
 
 The build script automatically stages your local config to `vm-share/server-trim/worker-config.json`
-if `config/worker-config.local.json` exists. To set it up:
+if `config/worker-config.local.json` exists. **This step is strongly recommended** — without
+it the worker only allows `C:\Windows\System32`, so `rdp_inventory` returns hundreds of
+system binaries and your own tools are unreachable.
 
 ```powershell
 Copy-Item config\worker.example.json config\worker-config.local.json
-# Edit config\worker-config.local.json to set allowed_directories, etc.
+# Edit config\worker-config.local.json: replace C:\YourTools with your actual tool paths
 .\scripts\build.ps1   # stages it to vm-share\server-trim\worker-config.json
 ```
 
