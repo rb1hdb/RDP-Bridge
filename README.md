@@ -14,6 +14,8 @@
 [![Build](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml/badge.svg)](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/rb1hdb/RDP-Bridge)](https://github.com/rb1hdb/RDP-Bridge/releases/latest)
 
+> **Status:** functional lab tool, in development — security hardening pending (v1.0.1, not scheduled). See [ROADMAP.md](ROADMAP.md).
+
 > Execute tools inside a Windows Server through an existing `mstsc.exe` RDP session — no SSH, no extra TCP ports.
 
 RDP-Bridge exposes a [Model Context Protocol](https://modelcontextprotocol.io) server that lets any MCP client run commands, transfer files, and query tool inventory on a remote Windows Server, using the **RDP Dynamic Virtual Channel** as the sole transport.
@@ -65,6 +67,8 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 
 > .NET 8 reached the end of Microsoft's support in November 2026. The pre-built binaries embed
 > that runtime; the move to .NET 10 is on the [roadmap](ROADMAP.md).
+
+*Tested on one host (Windows 11 x64) and two Windows Server VMs. Other environments are untested.*
 
 ## Quick Start
 

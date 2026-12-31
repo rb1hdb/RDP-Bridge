@@ -4,7 +4,8 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ## [Unreleased]
 
-> Security hardening (v1.0.1) is planned but not scheduled — see [ROADMAP.md](ROADMAP.md).
+> Security hardening (v1.0.1) and tracked technical debt are planned but not scheduled — see
+> [ROADMAP.md](ROADMAP.md).
 
 ### Fixed
 
@@ -25,6 +26,9 @@ All notable changes to RDP-Bridge are documented in this file.
   end-of-support note and its roadmap item, and build and release badges in the READMEs. The
   release carries a `SHA256SUMS.txt` with the digests of the three binaries.
 - `docs/usage.md`: the non-zero-exit example uses `findstr`, which ships with Windows.
+- READMEs carry a status label (functional lab tool, in development) and state the tested
+  environments; the ROADMAP gains a technical-debt section (untested security boundary,
+  analysis discipline, asynchronous execution).
 
 ---
 
