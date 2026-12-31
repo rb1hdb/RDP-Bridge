@@ -21,7 +21,8 @@
 **From the Release (no SDK needed).** Download `rdp-bridge-vm.zip` (VM server),
 `rdp-simple-plugin-client-csharp.exe` (host plugin) and `rdp-bridge-mcp.exe` (host MCP server)
 from the [latest Release](https://github.com/rb1hdb/rdp-bridge/releases/latest). The steps below
-say where each one goes.
+say where each one goes. The executables are not code-signed: Windows SmartScreen may warn the
+first time one is run from a downloaded copy — choose **More info → Run anyway**.
 
 **From source**, on the host:
 
@@ -102,6 +103,8 @@ into the RDP session via COM — the plugin does not need to be restarted separa
 ---
 
 ## 4 — Deploy server to the VM
+
+Only the server goes to the VM; the client plugin and the MCP server stay on the host.
 
 - **Source build:** copy the entire `vm-share/server-trim/` directory to the VM — it contains
   the server exe and your `worker-config.json` (if you set one up).

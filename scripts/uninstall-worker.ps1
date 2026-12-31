@@ -28,13 +28,22 @@ $ErrorActionPreference = "Stop"
 function Step([string]$msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 function Ok([string]$msg)   { Write-Host "    OK  $msg" -ForegroundColor Green }
 
+# Servers are matched by path, so one installed elsewhere is never stopped.
+function Get-InstalledServer {
+    $root = [System.IO.Path]::GetFullPath($InstallDir).TrimEnd([char]92) + [char]92
+    Get-Process rdp-simple-plugin-server-csharp -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -and $_.Path.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase) }
+}
+
 if (-not $WorkspaceDir) { $WorkspaceDir = "$InstallDir\Workspace" }
 if (-not $ToolsDir)     { $ToolsDir     = "$InstallDir\Tools" }
 
 # --- Stop server -----------------------------------------------------------
 Step "Stopping server"
-Get-Process rdp-simple-plugin-server-csharp -ErrorAction SilentlyContinue | Stop-Process -Force
-Ok "Process stopped"
+$running = @(Get-InstalledServer)
+$running | ForEach-Object { Stop-Process -Id $_.Id -Force }
+if ($running.Count) { Ok "Stopped $($running.Count) process(es) running from $InstallDir" }
+else { Ok "No server running from $InstallDir" }
 
 # --- Remove install directory ----------------------------------------------
 Step "Removing install directory"
@@ -49,7 +58,7 @@ if (Test-Path $InstallDir) {
 if ($RemoveData) {
     Step "Removing data directories"
     foreach ($dir in @($WorkspaceDir, $ToolsDir)) {
-        # Refuse anything that is not a subdirectory — never recurse over a drive root.
+        # Refuse anything that is not a subdirectory - never recurse over a drive root.
         if ($dir.Length -le 3) { Write-Warning "Skipped (not a subdirectory): $dir"; continue }
         if (Test-Path $dir) {
             Remove-Item $dir -Recurse -Force

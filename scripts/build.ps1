@@ -25,7 +25,7 @@ Step "Checking prerequisites"
 $dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
 if (-not $dotnet) { Fail ".NET SDK not found. Install from https://dotnet.microsoft.com" }
 $ver = (dotnet --version)
-if ($ver -notmatch "^8\.") { Write-Warning "Expected .NET 8, found $ver — continuing anyway" }
+if ($ver -notmatch "^8\.") { Write-Warning "Expected .NET 8, found $ver - continuing anyway" }
 Ok ".NET $ver"
 
 # --- Stop MCP server if running (it locks the DLL during rebuild) --------
@@ -34,7 +34,7 @@ if ($mcpProc) {
     Step "Stopping MCP Server (holds DLL lock during rebuild)"
     $mcpProc | Stop-Process -Force
     Start-Sleep -Milliseconds 500
-    Ok "Stopped (PID $($mcpProc.Id)) — if the rdp_* tools do not come back, restart your MCP client"
+    Ok "Stopped (PID $($mcpProc.Id)) - if the rdp_* tools do not come back, restart your MCP client"
 }
 
 # --- MCP Server (host) ---------------------------------------------------
@@ -66,7 +66,7 @@ if (Test-Path $localConfig) {
     Copy-Item $localConfig $stagedConfig -Force
     Ok "vm-share\server-trim\worker-config.json  (staged from config\worker-config.local.json)"
 } else {
-    Write-Host "    --  No config\worker-config.local.json found — server will use built-in defaults" -ForegroundColor DarkGray
+    Write-Host "    --  No config\worker-config.local.json found - server will use built-in defaults" -ForegroundColor DarkGray
     Write-Host "        Copy config\worker.example.json to config\worker-config.local.json and edit it." -ForegroundColor DarkGray
 }
 

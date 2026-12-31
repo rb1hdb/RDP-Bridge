@@ -37,13 +37,20 @@ function Step([string]$msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 function Ok([string]$msg)   { Write-Host "    OK  $msg" -ForegroundColor Green }
 function Fail([string]$msg) { Write-Host "    ERR $msg" -ForegroundColor Red; exit 1 }
 
+# Servers are matched by path, so one installed elsewhere is never stopped or reported.
+function Get-InstalledServer {
+    $root = [System.IO.Path]::GetFullPath($InstallDir).TrimEnd([char]92) + [char]92
+    Get-Process rdp-simple-plugin-server-csharp -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -and $_.Path.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase) }
+}
+
 if (-not $WorkspaceDir) { $WorkspaceDir = "$InstallDir\Workspace" }
 if (-not $ToolsDir)     { $ToolsDir     = "$InstallDir\Tools" }
 
 # --- Validate session context ----------------------------------------------
 Step "Checking session context"
 $sessionId = [System.Diagnostics.Process]::GetCurrentProcess().SessionId
-if ($sessionId -eq 0) { Fail "Session 0 detected — run this script inside the RDP session." }
+if ($sessionId -eq 0) { Fail "Session 0 detected - run this script inside the RDP session." }
 Ok "Session ID: $sessionId"
 
 # --- Create directories ----------------------------------------------------
@@ -58,7 +65,8 @@ if ($ServerExe) {
     Step "Copying server binary"
     if (-not (Test-Path $ServerExe)) { Fail "Server exe not found: $ServerExe" }
     $destExe = "$InstallDir\rdp-simple-plugin-server-csharp.exe"
-    Get-Process rdp-simple-plugin-server-csharp -ErrorAction SilentlyContinue | Stop-Process -Force
+    Get-InstalledServer | ForEach-Object { Stop-Process -Id $_.Id -Force }
+    Start-Sleep -Milliseconds 500   # let the OS release the file lock
     Copy-Item $ServerExe $destExe -Force
     Ok $destExe
 }
@@ -83,9 +91,9 @@ if (-not (Test-Path $exe)) {
 Step "Starting server"
 Start-Process $exe -NoNewWindow
 Start-Sleep -Seconds 2
-$proc = Get-Process rdp-simple-plugin-server-csharp -ErrorAction SilentlyContinue
+$proc = Get-InstalledServer | Select-Object -First 1
 if ($proc) { Ok "Running (PID $($proc.Id))" }
-else { Write-Warning "Process did not appear — start manually: $exe" }
+else { Write-Warning "Process did not appear - start manually: $exe" }
 
 Write-Host ""
 Write-Host "Worker setup complete." -ForegroundColor Green

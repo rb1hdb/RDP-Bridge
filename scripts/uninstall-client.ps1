@@ -30,7 +30,7 @@ if (Test-Path $exe) {
     if ($LASTEXITCODE -eq 0) { Ok "COM unregistration complete" }
     else { Write-Warning "Unregistration returned exit $LASTEXITCODE" }
 } else {
-    Write-Warning "Exe not found at $exe — skipping COM unregister"
+    Write-Warning "Exe not found at $exe - skipping COM unregister"
 }
 
 # --- Remove startup entry --------------------------------------------------

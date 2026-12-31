@@ -14,6 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # PowerShell 5.1 reads BOM-less scripts with the system ANSI code page. A non-ASCII
+      # character inside a string (an em dash, say) decodes into a quote on machines that do
+      # not use UTF-8 as ANSI and silently changes what the script does.
+      - name: Scripts are ASCII-only
+        shell: pwsh
+        run: |
+          $bad = @(Get-ChildItem scripts\*.ps1 | Where-Object { (Get-Content $_.FullName -Raw) -match '[^\x00-\x7F]' })
+          if ($bad.Count) { $bad | ForEach-Object { Write-Host "non-ASCII characters in $($_.Name)" }; exit 1 }
+          Write-Host "All scripts are ASCII-only"
+
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v6
         with:

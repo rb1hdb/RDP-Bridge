@@ -6,6 +6,21 @@ All notable changes to RDP-Bridge are documented in this file.
 
 > Security hardening (v1.0.1) is planned but not scheduled — see [ROADMAP.md](ROADMAP.md).
 
+### Fixed
+
+- `scripts/install-worker.ps1` and `scripts/uninstall-worker.ps1` only stop a server that runs
+  from their own install directory. Previously any running server was killed by process name,
+  so uninstalling a scratch copy took the real one down.
+- All scripts are ASCII-only. PowerShell 5.1 reads BOM-less files with the system ANSI code
+  page, and an em dash inside a string decoded into a quote on machines that do not use UTF-8:
+  `install-worker.ps1` parsed without errors and then did nothing after the session check. CI
+  now rejects non-ASCII characters in `scripts/`.
+
+### Documentation
+
+- SmartScreen note for the unsigned executables, "only the zip goes to the VM", the .NET 8
+  end-of-support note and its roadmap item, and build and release badges in the READMEs.
+
 ---
 
 ## [1.0.0] — 2026-12-31

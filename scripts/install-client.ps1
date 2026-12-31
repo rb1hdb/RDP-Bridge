@@ -67,13 +67,13 @@ Ok "Startup entry: RDPBridgeClient"
 Step "Starting client plugin"
 $running = Get-Process rdp-simple-plugin-client-csharp -ErrorAction SilentlyContinue
 if ($running) {
-    Write-Host "    Already running (PID $($running.Id)) — skipping"
+    Write-Host "    Already running (PID $($running.Id)) - skipping"
 } else {
     Start-Process $dest -WindowStyle Hidden
     Start-Sleep -Milliseconds 500
     $running = Get-Process rdp-simple-plugin-client-csharp -ErrorAction SilentlyContinue
     if ($running) { Ok "Started (PID $($running.Id))" }
-    else { Write-Warning "Process did not appear — check manually" }
+    else { Write-Warning "Process did not appear - check manually" }
 }
 
 Write-Host ""
@@ -91,7 +91,7 @@ Write-Host "            Without it, only C:\Windows\System32 tools are accessibl
 Write-Host "            Or edit config\worker-config.local.json here and re-run build.ps1." -ForegroundColor DarkGray
 Write-Host "  [VM]   4. Start the server inside the RDP session:" -ForegroundColor White
 Write-Host "            Start-Process 'C:\RDP-Bridge\rdp-simple-plugin-server-csharp.exe'" -ForegroundColor Gray
-Write-Host "            A new window opens — wait for: [SimpleServer] Channel opened successfully" -ForegroundColor DarkGray
+Write-Host "            A new window opens - wait for: [SimpleServer] Channel opened successfully" -ForegroundColor DarkGray
 Write-Host "  [HOST] 5. Open Claude Code in this directory." -ForegroundColor White
 Write-Host "            The rdp_* MCP tools are now available (rdp_status, rdp_execute, etc.)" -ForegroundColor DarkGray
 Write-Host ""

@@ -11,6 +11,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-F7D460.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-compatible-00A67E?logo=anthropic&logoColor=white)](https://modelcontextprotocol.io)
 [![Transport](https://img.shields.io/badge/transport-RDP%20DVC-1E3A5F)](https://github.com/microsoft/rdp-dvc-plugin-samples)
+[![Build](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml/badge.svg)](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/rb1hdb/RDP-Bridge)](https://github.com/rb1hdb/RDP-Bridge/releases/latest)
 
 > Execute ferramentas em um Windows Server através de uma sessão `mstsc.exe` já estabelecida — sem SSH, sem portas TCP extras.
 
@@ -61,6 +63,9 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 | PowerShell | 5.1+ (já vem no Windows 11 — sem instalação extra) |
 | Cliente RDP | `mstsc.exe` com sessão ativa para a VM |
 
+> O .NET 8 chegou ao fim do suporte da Microsoft em novembro de 2026. Os binários pré-compilados
+> embutem esse runtime; a migração para o .NET 10 está no [roadmap](ROADMAP.md).
+
 ## Início rápido
 
 ### 1 — Obter o código-fonte e os binários
@@ -73,6 +78,9 @@ cd rdp-bridge
 **Opção A — baixar os binários pré-compilados (sem precisar do SDK do .NET).** Obtenha
 `rdp-simple-plugin-client-csharp.exe`, `rdp-bridge-vm.zip` e `rdp-bridge-mcp.exe` no último
 [Release](https://github.com/rb1hdb/rdp-bridge/releases/latest) e guarde-os para os passos 2 e 3.
+Os executáveis não têm assinatura digital: o SmartScreen do Windows pode avisar na primeira vez
+que um deles for executado a partir de uma cópia baixada — escolha **Mais informações → Executar
+assim mesmo**.
 
 **Opção B — compilar a partir do código-fonte (requer o SDK do .NET 8).**
 
@@ -107,7 +115,8 @@ Com os binários pré-compilados, aponte o script para o plugin baixado:
 ```
 
 Isso instala e inicia o plugin cliente DVC no **host**. Depois, dentro da sessão RDP,
-faça o deploy e inicie o servidor na **VM**:
+faça o deploy e inicie o servidor na **VM**. Só o `rdp-bridge-vm.zip` vai para a VM; o plugin
+cliente e o servidor MCP ficam no host.
 
 1. Conecte o `mstsc.exe` à VM (carrega o plugin cliente automaticamente ao conectar).
 2. Copie o servidor para a VM (ex.: `C:\RDP-Bridge\`) pela área de transferência RDP ou pelo Explorer:
@@ -136,8 +145,8 @@ claude mcp add rdp-bridge \
     -s user
 ```
 
-Use o caminho absoluto do seu clone: o servidor é iniciado a partir do diretório em que o
-cliente MCP abrir, então um caminho relativo em `--project` não seria resolvido.
+Use o caminho absoluto do seu clone: o servidor é iniciado a partir do diretório de trabalho do
+cliente MCP, então um caminho relativo em `--project` não seria resolvido.
 
 **A partir do exe pré-compilado (sem SDK — `rdp-bridge-mcp.exe` dos Releases):**
 

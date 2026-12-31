@@ -11,6 +11,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-F7D460.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-compatible-00A67E?logo=anthropic&logoColor=white)](https://modelcontextprotocol.io)
 [![Transport](https://img.shields.io/badge/transport-RDP%20DVC-1E3A5F)](https://github.com/microsoft/rdp-dvc-plugin-samples)
+[![Build](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml/badge.svg)](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/rb1hdb/RDP-Bridge)](https://github.com/rb1hdb/RDP-Bridge/releases/latest)
 
 > Execute tools inside a Windows Server through an existing `mstsc.exe` RDP session — no SSH, no extra TCP ports.
 
@@ -61,6 +63,9 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 | PowerShell | 5.1+ (built into Windows 11 — no extra install needed) |
 | RDP client | `mstsc.exe` with an active session to the VM |
 
+> .NET 8 reached the end of Microsoft's support in November 2026. The pre-built binaries embed
+> that runtime; the move to .NET 10 is on the [roadmap](ROADMAP.md).
+
 ## Quick Start
 
 ### 1 — Get the source and the binaries
@@ -73,6 +78,8 @@ cd rdp-bridge
 **Option A — download the pre-built binaries (no .NET SDK needed).** Get
 `rdp-simple-plugin-client-csharp.exe`, `rdp-bridge-vm.zip` and `rdp-bridge-mcp.exe` from the latest
 [Release](https://github.com/rb1hdb/rdp-bridge/releases/latest) and keep them for steps 2 and 3.
+The executables are not code-signed: Windows SmartScreen may warn the first time one is run from
+a downloaded copy — choose **More info → Run anyway**.
 
 **Option B — build from source (requires the .NET 8 SDK).**
 
@@ -107,7 +114,8 @@ With the pre-built binaries, point the script at the downloaded plugin:
 ```
 
 This installs and starts the DVC client plugin on the **host**. Then, inside the RDP
-session, deploy and start the server on the **VM**:
+session, deploy and start the server on the **VM**. Only `rdp-bridge-vm.zip` goes to the VM;
+the client plugin and the MCP server stay on the host.
 
 1. Connect `mstsc.exe` to the VM (loads the client plugin automatically on connect).
 2. Copy the server to the VM (e.g. `C:\RDP-Bridge\`) via RDP clipboard or Explorer:

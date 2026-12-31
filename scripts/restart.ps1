@@ -44,7 +44,7 @@ if ($old) {
 # --- 2. Validate installed binary --------------------------------------------
 Step "Checking installed binary"
 if (-not (Test-Path $exe)) {
-    Fail "Client exe not found at $exe — run .\scripts\install-client.ps1 first."
+    Fail "Client exe not found at $exe - run .\scripts\install-client.ps1 first."
 }
 Ok $exe
 
@@ -59,7 +59,7 @@ Ok "Started (PID $($proc.Id))"
 # --- 4. Guide operator -------------------------------------------------------
 Write-Host ""
 Write-Host ("=" * 60) -ForegroundColor DarkCyan
-Write-Host "  ACTION REQUIRED — complete these steps now:" -ForegroundColor White
+Write-Host "  ACTION REQUIRED - complete these steps now:" -ForegroundColor White
 Write-Host ""
 Write-Host "  [HOST] 1. Connect (or reconnect) mstsc.exe to the VM." -ForegroundColor White
 Write-Host "            (This loads the client plugin into the new RDP session.)" -ForegroundColor DarkGray
@@ -92,7 +92,7 @@ while ($elapsed -lt $TimeoutSeconds) {
     } catch { }
 
     if ($found) {
-        Ok "Named Pipe connected after ${elapsed}s — channel is up!"
+        Ok "Named Pipe connected after ${elapsed}s - channel is up!"
         Write-Host ""
         Write-Host "  RDP-Bridge ready. Verify: rdp_status()" -ForegroundColor Green
         exit 0
@@ -103,6 +103,6 @@ while ($elapsed -lt $TimeoutSeconds) {
 }
 
 Write-Host ""
-Write-Warning "Timed out after ${TimeoutSeconds}s — Named Pipe not detected."
+Write-Warning "Timed out after ${TimeoutSeconds}s - Named Pipe not detected."
 Write-Warning "Check: mstsc.exe connected? VM server running and showing 'Channel opened'?"
 exit 1

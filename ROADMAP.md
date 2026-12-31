@@ -52,6 +52,16 @@ Security hardening to reduce the attack surface of the RDP-Bridge Worker and IPC
 
 ---
 
+## Not scheduled
+
+### .NET 10 LTS
+
+- .NET 8 reached the end of Microsoft's support in November 2026. The self-contained binaries
+  embed that runtime and no longer receive runtime security fixes.
+- Retarget the projects and `global.json`, rerun the end-to-end checks, publish a new release.
+
+---
+
 ## Out of scope (v1)
 
 The following are explicitly out of scope and will not be addressed in v1:
