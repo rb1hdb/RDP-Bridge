@@ -9,6 +9,15 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ### Fixed
 
+- **`PathValidator` is now fail-closed and junction-aware.** The component that keeps execution
+  and file reads inside the allowed directories silently fell back to the lexical path whenever
+  the physical target could not be opened — and directories could never be opened with a plain
+  file handle at all. New adversarial tests proved two escapes: a directory junction inside an
+  upload root redirected writes outside the root, and a junction whose target denied access was
+  validated from its lexical path. Resolution now fails closed (any failure except "not found"
+  is rejected with `path_denied`) and directories are opened with `FILE_FLAG_BACKUP_SEMANTICS`
+  so junctions resolve to their real targets. 16 adversarial tests lock the boundary; the two
+  escapes fail on the previous build and pass on this one.
 - `scripts/install-worker.ps1` and `scripts/uninstall-worker.ps1` only stop a server that runs
   from their own install directory. Previously any running server was killed by process name,
   so uninstalling a scratch copy took the real one down.

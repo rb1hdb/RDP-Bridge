@@ -100,24 +100,49 @@ public sealed class PathValidator(WorkerConfig config)
     }
 
     /// <summary>
-    /// Resolves symlinks and junctions by opening the file/directory handle and
-    /// calling GetFinalPathNameByHandle. Falls back to Path.GetFullPath if the
-    /// handle cannot be opened (e.g., file doesn't exist yet — rejected upstream).
+    /// Resolves symlinks and junctions by opening the path and calling
+    /// GetFinalPathNameByHandle. Fail-closed: the only tolerated failure is a missing
+    /// path, where nothing exists to escape through and the lexical path is returned so
+    /// the caller fails downstream with a clear error. Every other failure (access
+    /// denied, sharing violation, directory that cannot be opened) is rejected instead
+    /// of trusting the lexical path. Directories are opened with FILE_FLAG_BACKUP_SEMANTICS
+    /// so a junction inside an upload root resolves to its real target.
     /// </summary>
     private static string ResolvePhysicalPath(string path)
     {
-        // We need the target to exist to open a handle.
-        // For executables this is always the case; non-existent paths are rejected
-        // by ProcessExecutor before reaching here.
+        bool isDirectory = Directory.Exists(path);
+
+        SafeFileHandle handle;
         try
         {
-            using var handle = File.OpenHandle(
-                path,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.ReadWrite | FileShare.Delete,
-                FileOptions.None);
+            if (isDirectory)
+            {
+                handle = NativeMethods.OpenDirectoryForAttributes(path);
+            }
+            else
+            {
+                handle = File.OpenHandle(
+                    path,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.ReadWrite | FileShare.Delete,
+                    FileOptions.None);
+            }
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return path; // nothing exists at this path - no target to escape through
+        }
+        catch (Exception ex)
+        {
+            // Fail closed: the physical target could not be verified, so the lexical
+            // path must not be trusted (it may be a junction or symlink to anywhere).
+            throw new UnauthorizedAccessException(
+                $"Physical resolution failed for '{path}': {ex.Message}", ex);
+        }
 
+        using (handle)
+        {
             var buf = new char[32768];
             uint len = NativeMethods.GetFinalPathNameByHandle(
                 handle, buf,
@@ -125,19 +150,14 @@ public sealed class PathValidator(WorkerConfig config)
                 NativeMethods.FILE_NAME_NORMALIZED | NativeMethods.VOLUME_NAME_DOS);
 
             if (len == 0 || len >= buf.Length)
-                return path; // fallback — treat lexically resolved path as canonical
+                throw new UnauthorizedAccessException(
+                    $"Physical resolution failed for '{path}' (GetFinalPathNameByHandle returned {len}).");
 
             string result = new string(buf, 0, (int)len);
             // Strip the \\?\ prefix that GetFinalPathNameByHandle may add
             if (result.StartsWith(@"\\?\", StringComparison.Ordinal))
                 result = result[4..];
             return result;
-        }
-        catch
-        {
-            // File doesn't exist or access denied — return the lexically resolved path.
-            // ProcessExecutor will fail with a clear error when it tries to launch it.
-            return path;
         }
     }
 }

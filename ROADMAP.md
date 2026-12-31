@@ -54,17 +54,11 @@ Security hardening to reduce the attack surface of the RDP-Bridge Worker and IPC
 
 ## Technical debt (tracked, not scheduled)
 
-Recommended priority: item 1 first (it guards the security boundary), then the v1.0.1 hardening
-above, then items 2 and 3.
+Priority after the v1.0.1 hardening above.
 
-1. **PathValidator — adversarial tests and fail-closed fallback.** The component that keeps
-   execution and file reads inside the allowed directories has no tests, and its
-   physical-resolution fallback returns the lexical path on any open failure (including access
-   denied), which can defeat symlink/junction protection. Tests first; then make any resolution
-   failure fail closed instead of falling back.
-2. **Static analysis discipline.** Treat warnings as errors, enable the .NET analyzers
+1. **Static analysis discipline.** Treat warnings as errors, enable the .NET analyzers
    explicitly, add CodeQL to CI.
-3. **Asynchronous execution.** The VM server answers one request at a time and `rdp_execute`
+2. **Asynchronous execution.** The VM server answers one request at a time and `rdp_execute`
    only returns when the process ends, so a long command blocks every other call and
    `rdp_cancel` cannot interrupt what is running. Respond `queued` + `task_id` immediately and
    let clients poll `rdp_task_status`.

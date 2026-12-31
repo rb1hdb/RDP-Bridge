@@ -18,6 +18,39 @@ internal static partial class NativeMethods
         uint           cchFilePath,
         uint           dwFlags);
 
+    // ── Directory open (physical path resolution) ────────────────────────────
+
+    internal const uint FILE_READ_ATTRIBUTES       = 0x00000080;
+    internal const uint FILE_SHARE_ALL             = 0x00000007; // read | write | delete
+    internal const uint OPEN_EXISTING              = 3;
+    internal const uint FILE_FLAG_BACKUP_SEMANTICS = 0x02000000;
+
+    [LibraryImport("kernel32.dll", EntryPoint = "CreateFileW",
+        SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    private static partial SafeFileHandle CreateFileW(
+        string lpFileName,
+        uint   dwDesiredAccess,
+        uint   dwShareMode,
+        IntPtr lpSecurityAttributes,
+        uint   dwCreationDisposition,
+        uint   dwFlagsAndAttributes,
+        IntPtr hTemplateFile);
+
+    /// <summary>
+    /// Opens a directory so GetFinalPathNameByHandle can resolve its real target.
+    /// FILE_FLAG_BACKUP_SEMANTICS is what allows opening a directory at all; without it
+    /// a directory junction could never be physically resolved.
+    /// </summary>
+    internal static SafeFileHandle OpenDirectoryForAttributes(string path)
+    {
+        SafeFileHandle handle = CreateFileW(path, FILE_READ_ATTRIBUTES, FILE_SHARE_ALL,
+            IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
+        if (handle.IsInvalid)
+            throw new UnauthorizedAccessException(
+                $"Could not open directory '{path}' (Win32 error {Marshal.GetLastWin32Error()}).");
+        return handle;
+    }
+
     // ── Job Objects ──────────────────────────────────────────────────────────
 
     [LibraryImport("kernel32.dll", EntryPoint = "CreateJobObjectW",
