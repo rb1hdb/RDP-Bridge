@@ -1,3 +1,9 @@
+<div align="right">
+  <a href="configuration.md">🇺🇸 English</a> &nbsp;|&nbsp;
+  <a href="pt/configuration.md">🇧🇷 Português</a> &nbsp;|&nbsp;
+  <a href="es/configuration.md">🇪🇸 Español</a>
+</div>
+
 # RDP-Bridge — Configuration & Startup Reference
 
 ## How the components connect

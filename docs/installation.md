@@ -1,3 +1,9 @@
+<div align="right">
+  <a href="installation.md">🇺🇸 English</a> &nbsp;|&nbsp;
+  <a href="pt/installation.md">🇧🇷 Português</a> &nbsp;|&nbsp;
+  <a href="es/installation.md">🇪🇸 Español</a>
+</div>
+
 # RDP-Bridge — Installation Guide
 
 ## Prerequisites

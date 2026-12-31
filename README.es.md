@@ -203,11 +203,15 @@ RDP-Bridge no ofrece soporte de seguridad — consulte [`SECURITY.md`](.github/S
 
 ## Documentación
 
-- [Guía de instalación](docs/installation.md)
-- [Referencia de configuración e inicialización](docs/configuration.md)
-- [Guía de uso](docs/usage.md)
-- [Solución de problemas](docs/troubleshooting.md)
-- [Seguridad](docs/security.md)
+- [Guía de instalación](docs/es/installation.md)
+- [Referencia de configuración e inicialización](docs/es/configuration.md)
+- [Guía de uso](docs/es/usage.md)
+- [Solución de problemas](docs/es/troubleshooting.md)
+- [Seguridad](docs/es/security.md)
+
+Las guías también están en [English](docs/installation.md) y
+[Português](docs/pt/installation.md) — cada guía tiene un selector de idioma en la parte
+superior.
 
 ## Mantenimiento
 

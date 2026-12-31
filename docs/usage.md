@@ -1,3 +1,9 @@
+<div align="right">
+  <a href="usage.md">🇺🇸 English</a> &nbsp;|&nbsp;
+  <a href="pt/usage.md">🇧🇷 Português</a> &nbsp;|&nbsp;
+  <a href="es/usage.md">🇪🇸 Español</a>
+</div>
+
 # RDP-Bridge — Usage Guide
 
 ## Uploading files to the VM
@@ -107,8 +113,8 @@ The status tells what the bridge could do — it never derives from the exit cod
 
 `completed` does **not** mean the command succeeded. Judge the result with `exit_code` and
 `stderr`: for most tools success is `completed` with `exit_code: 0`, but some tools use
-non-zero codes as ordinary results (`robocopy`, `grep`). The tool description says so, which
-is how MCP clients are told on every call.
+non-zero codes as ordinary results (`robocopy`, `findstr`). The tool description says so,
+which is how MCP clients are told on every call.
 
 ### What the VM server logs
 

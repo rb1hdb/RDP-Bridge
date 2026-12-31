@@ -1,3 +1,9 @@
+<div align="right">
+  <a href="troubleshooting.md">🇺🇸 English</a> &nbsp;|&nbsp;
+  <a href="pt/troubleshooting.md">🇧🇷 Português</a> &nbsp;|&nbsp;
+  <a href="es/troubleshooting.md">🇪🇸 Español</a>
+</div>
+
 # RDP-Bridge — Troubleshooting
 
 ## `rdp_status` returns `channel_open: false`

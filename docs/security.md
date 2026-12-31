@@ -1,3 +1,9 @@
+<div align="right">
+  <a href="security.md">🇺🇸 English</a> &nbsp;|&nbsp;
+  <a href="pt/security.md">🇧🇷 Português</a> &nbsp;|&nbsp;
+  <a href="es/security.md">🇪🇸 Español</a>
+</div>
+
 # RDP-Bridge — Security
 
 ## Threat model

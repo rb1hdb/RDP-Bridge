@@ -209,6 +209,9 @@ RDP-Bridge provides no security support — see [`SECURITY.md`](.github/SECURITY
 - [Troubleshooting](docs/troubleshooting.md)
 - [Security](docs/security.md)
 
+The guides are also available in [Português](docs/pt/installation.md) and
+[Español](docs/es/installation.md) — every guide has a language switcher at the top.
+
 ## Maintenance
 
 This project is maintained for a specific use case. Issues, pull requests and vulnerability

@@ -18,8 +18,13 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ### Documentation
 
+- All five guides (`docs/`) are translated into Portuguese (`docs/pt/`) and Spanish (`docs/es/`),
+  with a language switcher at the top of every guide; the READMEs link the guides in their own
+  language.
 - SmartScreen note for the unsigned executables, "only the zip goes to the VM", the .NET 8
-  end-of-support note and its roadmap item, and build and release badges in the READMEs.
+  end-of-support note and its roadmap item, and build and release badges in the READMEs. The
+  release carries a `SHA256SUMS.txt` with the digests of the three binaries.
+- `docs/usage.md`: the non-zero-exit example uses `findstr`, which ships with Windows.
 
 ---
 
