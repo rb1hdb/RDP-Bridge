@@ -30,7 +30,7 @@ O RDP-Bridge **não** foi projetado para se defender de um host totalmente compr
 
 O Worker roda como o usuário RDP interativo. Esta é uma limitação intencional, documentada abaixo.
 
-### Planejado (sem data)
+### Planejado (v1.0.2 — sem data)
 
 - Uma conta local dedicada `rdpbridge-worker` será criada na VM com o mínimo de privilégios
   (sem admin, sem direito de logon interativo).
@@ -45,7 +45,7 @@ O Worker roda como o usuário RDP interativo. Esta é uma limitação intenciona
 
 O Named Pipe é criado sem `PipeSecurity` explícito. Qualquer processo local no host pode conectar.
 
-### Planejado (sem data)
+### Planejado (v1.0.2 — sem data)
 
 - Um `PipeSecurity` explícito restringirá as conexões ao SID do processo do MCP Server.
 - Outros processos locais serão rejeitados.
@@ -126,8 +126,8 @@ Fluxo de download:
 
 | Risco | Severidade | Mitigação / Estado |
 |---|---|---|
-| Worker roda como o usuário RDP interativo | Alta | Planejado — conta dedicada (sem data) |
-| Named Pipe sem ACL | Média | Planejado — ACL do pipe (sem data) |
+| Worker roda como o usuário RDP interativo | Alta | Planejado — conta dedicada na v1.0.2 (sem data) |
+| Named Pipe sem ACL | Média | Planejado — ACL do pipe na v1.0.2 (sem data) |
 | Sem rate limiting no `rdp_execute` | Baixa | Fora do escopo da v1 |
 | Sem log de auditoria dos comandos executados | Baixa | stdout/stderr retornados ao chamador; log de auditoria persistente fora do escopo da v1 |
 

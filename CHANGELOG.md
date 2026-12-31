@@ -4,7 +4,8 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ## [Unreleased]
 
-> Technical debt (asynchronous execution) is tracked in [ROADMAP.md](ROADMAP.md).
+> Security hardening (v1.0.2), the .NET 10 migration (v1.0.3) and the technical debt
+> (asynchronous execution) are planned or tracked in [ROADMAP.md](ROADMAP.md).
 
 ### Added
 

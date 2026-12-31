@@ -1,6 +1,6 @@
 # Roadmap
 
-## Security hardening (planned, not scheduled)
+## v1.0.2 — Security hardening (planned, not scheduled)
 
 **Status:** Planned — not scheduled
 
@@ -68,7 +68,7 @@ warnings-as-errors on every build and CodeQL scans the C# code on every push and
 
 ## Not scheduled
 
-### .NET 10 LTS
+### .NET 10 LTS (v1.0.3)
 
 - .NET 8 reached the end of Microsoft's support in November 2026. The self-contained binaries
   embed that runtime and no longer receive runtime security fixes.
