@@ -1,0 +1,103 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+
+      # global.json pins the SDK to 8.0.x; the runner image ships newer SDKs too.
+      - name: SDK in use
+        run: dotnet --version
+
+      - name: Test — status contract (protocol, worker, MCP formatting)
+        run: dotnet test tests/rdp-bridge-tests/rdp-bridge-tests.csproj -c Release --nologo -v m
+
+      # The tag name is the version (v1.0.0 -> 1.0.0). Manual runs get a placeholder.
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like "refs/tags/v*") {
+              $version = $env:GITHUB_REF_NAME.Substring(1)
+          } else {
+              $version = "0.0.0-dev"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Publish — DVC Server (VM binary)
+        run: >
+          dotnet publish
+          rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-server/rdp-simple-plugin-server.csproj
+          -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=embedded
+          -p:Version=${{ steps.version.outputs.version }}
+          -o vm-share/server-trim --nologo -v m
+
+      - name: Publish — DVC Client Plugin (host)
+        run: >
+          dotnet publish
+          rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-client/rdp-simple-plugin-client.csproj
+          -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=embedded
+          -p:Version=${{ steps.version.outputs.version }}
+          -o vm-share/client-trim --nologo -v m
+
+      - name: Publish — MCP Server (host)
+        run: >
+          dotnet publish src/rdp-bridge-mcp/rdp-bridge-mcp.csproj
+          -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=embedded
+          -p:Version=${{ steps.version.outputs.version }}
+          -o vm-share/mcp-trim --nologo -v m
+
+      # Shipped as an example so that unpacking over an existing install never
+      # replaces the operator's real worker-config.json.
+      - name: Ship worker config as an example
+        run: Copy-Item config/worker.example.json vm-share/server-trim/worker-config.example.json
+        shell: pwsh
+
+      - name: Zip VM bundle
+        run: Compress-Archive -Path vm-share/server-trim/* -DestinationPath vm-share/rdp-bridge-vm.zip
+        shell: pwsh
+
+      # Release notes are the matching section of CHANGELOG.md.
+      - name: Release notes from CHANGELOG
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $lines = Get-Content CHANGELOG.md -Encoding UTF8
+          $start = -1
+          $end = $lines.Count
+          for ($i = 0; $i -lt $lines.Count; $i++) {
+              if ($lines[$i] -match "^## \[$([regex]::Escape($version))\]") { $start = $i + 1; continue }
+              if ($start -ge 0 -and $lines[$i] -match "^## \[") { $end = $i; break }
+          }
+          if ($start -lt 0) { throw "CHANGELOG.md has no section for version $version" }
+          # Drop the "---" separator that precedes the next section heading.
+          $notes = ($lines[$start..($end - 1)] -join "`n").Trim() -replace "(?s)\n-{3,}\s*$", ""
+          $notes = $notes.Trim()
+          [System.IO.File]::WriteAllText("$PWD/release-notes.md", "$notes`n")
+          Write-Host "Release notes for $version written ($($notes.Split("`n").Count) lines)"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ github.ref_name }}
+          body_path: release-notes.md
+          files: |
+            vm-share/rdp-bridge-vm.zip
+            vm-share/client-trim/rdp-simple-plugin-client-csharp.exe
+            vm-share/mcp-trim/rdp-bridge-mcp.exe

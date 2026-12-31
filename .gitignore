@@ -1,0 +1,24 @@
+# Internal project docs — not for public repos
+CLAUDE.md
+docs/project/
+
+# Build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# VM staging folder — binaries, not source
+vm-share/
+
+# Local production config (gitignored — use config/worker.example.json as template)
+config/worker-config.local.json
+
+# NuGet
+*.nupkg
+packages/
+
+# OS
+Thumbs.db
+desktop.ini

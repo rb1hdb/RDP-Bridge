@@ -1,0 +1,16 @@
+{
+  "allowed_directories": [
+    "C:\\YourTools\\Tools"
+  ],
+  "allowed_upload_directories": [
+    "C:\\YourTools\\Workspace"
+  ],
+  "working_directory": "C:\\YourTools\\Tools",
+  "max_file_size_bytes": 10485760,
+  "default_timeout_seconds": 300,
+  "max_timeout_seconds": 1800,
+  "max_output_bytes": 10485760,
+  "capture_stdout": true,
+  "capture_stderr": true,
+  "scan_depth": 2
+}

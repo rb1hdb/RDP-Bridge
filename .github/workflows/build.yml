@@ -1,0 +1,59 @@
+name: Build
+
+on:
+  push:
+    branches: [ main, 'release/**' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+
+      # global.json pins the SDK to 8.0.x; the runner image ships newer SDKs too.
+      - name: SDK in use
+        run: dotnet --version
+
+      - name: Restore
+        run: dotnet restore src/rdp-bridge-mcp/rdp-bridge-mcp.csproj
+
+      - name: Build — Protocol
+        run: dotnet build src/rdp-bridge-protocol/rdp-bridge-protocol.csproj -c Release --nologo -v m
+
+      - name: Build — Worker
+        run: dotnet build src/rdp-bridge-worker/rdp-bridge-worker.csproj -c Release --nologo -v m
+
+      - name: Build — MCP Server
+        run: dotnet build src/rdp-bridge-mcp/rdp-bridge-mcp.csproj -c Release --nologo -v m
+
+      - name: Test — status contract (protocol, worker, MCP formatting)
+        run: dotnet test tests/rdp-bridge-tests/rdp-bridge-tests.csproj -c Release --nologo -v m
+
+      - name: Publish — DVC Server (VM binary)
+        run: >
+          dotnet publish
+          rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-server/rdp-simple-plugin-server.csproj
+          -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=embedded
+          -o vm-share/server-trim --nologo -v m
+
+      - name: Publish — DVC Client Plugin (host)
+        run: >
+          dotnet publish
+          rdp-dvc-plugin-samples/Simple/dotnet/rdp-simple-plugin-client/rdp-simple-plugin-client.csproj
+          -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=embedded
+          -o vm-share/client-trim --nologo -v m
+
+      - name: Publish — MCP Server (host)
+        run: >
+          dotnet publish src/rdp-bridge-mcp/rdp-bridge-mcp.csproj
+          -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=embedded
+          -o vm-share/mcp-trim --nologo -v m
