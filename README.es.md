@@ -14,7 +14,7 @@
 [![Build](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml/badge.svg)](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/rb1hdb/RDP-Bridge)](https://github.com/rb1hdb/RDP-Bridge/releases/latest)
 
-> **Estado:** herramienta de laboratorio funcional, en desarrollo — endurecimiento de seguridad pendiente (v1.0.1, sin fecha). Vea [ROADMAP.md](ROADMAP.md).
+> **Estado:** herramienta de laboratorio funcional, en desarrollo — endurecimiento de seguridad pendiente (planificado, sin fecha). Vea [ROADMAP.md](ROADMAP.md).
 
 > Ejecuta herramientas en un Windows Server a través de una sesión `mstsc.exe` ya establecida — sin SSH, sin puertos TCP adicionales.
 
@@ -199,8 +199,8 @@ Campos principales:
 - Los nombres de archivo en las cargas se verifican para separadores de ruta y secuencias de traversal antes de escribir.
 - Los archivos se escriben en una ruta temporal y se renombran atómicamente solo después de la verificación SHA-256.
 - El Worker se ejecuta como el usuario RDP interactivo y el Named Pipe del host no tiene ACL. Una
-  cuenta de worker dedicada, con mínimos privilegios, y una ACL del pipe están planificadas para
-  la v1.0.1, aún sin fecha — vea [ROADMAP.md](ROADMAP.md).
+  cuenta de worker dedicada, con mínimos privilegios, y una ACL del pipe están planificadas, aún
+  sin fecha — vea [ROADMAP.md](ROADMAP.md).
 
 Consulte [`docs/security.md`](docs/security.md) para el modelo de amenazas completo, controles implementados y limitaciones conocidas.
 RDP-Bridge no ofrece soporte de seguridad — consulte [`SECURITY.md`](.github/SECURITY.md).

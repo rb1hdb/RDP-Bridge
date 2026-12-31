@@ -14,7 +14,7 @@
 [![Build](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml/badge.svg)](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/rb1hdb/RDP-Bridge)](https://github.com/rb1hdb/RDP-Bridge/releases/latest)
 
-> **Status:** ferramenta de laboratório funcional, em desenvolvimento — hardening de segurança pendente (v1.0.1, sem data). Veja o [ROADMAP.md](ROADMAP.md).
+> **Status:** ferramenta de laboratório funcional, em desenvolvimento — hardening de segurança pendente (planejado, sem data). Veja o [ROADMAP.md](ROADMAP.md).
 
 > Execute ferramentas em um Windows Server através de uma sessão `mstsc.exe` já estabelecida — sem SSH, sem portas TCP extras.
 
@@ -200,7 +200,7 @@ Campos principais:
 - Nomes de arquivo em uploads são verificados para separadores de caminho e sequências de traversal antes da escrita.
 - Arquivos são gravados em caminho temporário e renomeados atomicamente somente após verificação SHA-256.
 - O Worker roda como o usuário RDP interativo e o Named Pipe do host não tem ACL. Uma conta de
-  worker dedicada, com menos privilégios, e uma ACL do pipe estão planejadas para a v1.0.1, ainda
+  worker dedicada, com menos privilégios, e uma ACL do pipe estão planejadas, ainda
   sem data — veja o [ROADMAP.md](ROADMAP.md).
 
 Veja [`docs/security.md`](docs/security.md) para o threat model completo, controles implementados e limitações conhecidas.

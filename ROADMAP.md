@@ -1,6 +1,6 @@
 # Roadmap
 
-## v1.0.1 — Security hardening
+## Security hardening (planned, not scheduled)
 
 **Status:** Planned — not scheduled
 
@@ -54,7 +54,7 @@ Security hardening to reduce the attack surface of the RDP-Bridge Worker and IPC
 
 ## Technical debt (tracked, not scheduled)
 
-Priority after the v1.0.1 hardening above.
+Priority after the hardening above.
 
 1. **Asynchronous execution.** The VM server answers one request at a time and `rdp_execute`
    only returns when the process ends, so a long command blocks every other call and
