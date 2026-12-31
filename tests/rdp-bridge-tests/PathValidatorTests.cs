@@ -93,7 +93,7 @@ public sealed class PathValidatorTests : IDisposable
     {
         string p = WriteInside();
         string canonical = _validator.Validate(p);
-        Assert.True(canonical.StartsWith(_allowed, StringComparison.OrdinalIgnoreCase));
+        Assert.StartsWith(_allowed, canonical, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed class PathValidatorTests : IDisposable
         // path (nothing exists to escape through) and the launch fails downstream.
         string p = Path.Combine(_allowed, "missing.exe");
         string canonical = _validator.Validate(p);
-        Assert.True(canonical.StartsWith(_allowed, StringComparison.OrdinalIgnoreCase));
+        Assert.StartsWith(_allowed, canonical, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public sealed class PathValidatorTests : IDisposable
         string f = Path.Combine(_upload, "keep.txt");
         File.WriteAllText(f, "data");
         string canonical = _validator.ValidateForRead(f);
-        Assert.True(canonical.StartsWith(_upload, StringComparison.OrdinalIgnoreCase));
+        Assert.StartsWith(_upload, canonical, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

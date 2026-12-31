@@ -4,8 +4,16 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ## [Unreleased]
 
-> Technical debt (analysis discipline, asynchronous execution) is tracked in
-> [ROADMAP.md](ROADMAP.md).
+> Technical debt (asynchronous execution) is tracked in [ROADMAP.md](ROADMAP.md).
+
+### Added
+
+- Static analysis is on and enforced: .NET analyzers with warnings-as-errors on all
+  first-party projects (new `Directory.Build.props`; the vendored samples keep their own
+  build), and a CodeQL workflow scans the C# code on every push and weekly, with results in
+  the repository's Security tab. The strict build surfaced one finding, fixed
+  (`FragmentPayload` is now sealed). The MCP tool-schema parameter names (`task_id`,
+  `timeout_seconds`, ...) are exempt from the naming rule where they are the wire contract.
 
 ---
 

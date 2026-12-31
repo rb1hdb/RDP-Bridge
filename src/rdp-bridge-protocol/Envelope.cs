@@ -104,7 +104,7 @@ public class RbEnvelope
 }
 
 // Shared by MessageFragmenter and MessageReassembler
-internal record FragmentPayload(
+internal sealed record FragmentPayload(
     [property: JsonPropertyName("fragment_index")]  int    Index,
     [property: JsonPropertyName("total_fragments")] int    Total,
     [property: JsonPropertyName("data")]            string Data);

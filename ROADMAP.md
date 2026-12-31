@@ -56,12 +56,13 @@ Security hardening to reduce the attack surface of the RDP-Bridge Worker and IPC
 
 Priority after the v1.0.1 hardening above.
 
-1. **Static analysis discipline.** Treat warnings as errors, enable the .NET analyzers
-   explicitly, add CodeQL to CI.
-2. **Asynchronous execution.** The VM server answers one request at a time and `rdp_execute`
+1. **Asynchronous execution.** The VM server answers one request at a time and `rdp_execute`
    only returns when the process ends, so a long command blocks every other call and
    `rdp_cancel` cannot interrupt what is running. Respond `queued` + `task_id` immediately and
    let clients poll `rdp_task_status`.
+
+Static analysis discipline was on this list and is now done: analyzers run with
+warnings-as-errors on every build and CodeQL scans the C# code on every push and weekly.
 
 ---
 

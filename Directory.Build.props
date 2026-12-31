@@ -1,0 +1,17 @@
+<Project>
+  <!-- Strict build for first-party code (src/, tests/). The vendored samples under
+       rdp-dvc-plugin-samples/ have their own Directory.Build.props and are unaffected. -->
+  <PropertyGroup>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- The whole product is Windows-only (documented in the README); declaring it
+       silences the cross-platform API analyzer (CA1416) without weakening anything. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatform">
+      <_Parameter1>windows</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

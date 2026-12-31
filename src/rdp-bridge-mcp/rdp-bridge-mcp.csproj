@@ -8,6 +8,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <Platforms>x64</Platforms>
+    <!-- CA1707: parameter names like task_id, timeout_seconds and local_path ARE the
+         MCP tool JSON schema - snake_case is the public interface, not C# naming style.
+         Renaming them would change the schema every MCP client sees. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

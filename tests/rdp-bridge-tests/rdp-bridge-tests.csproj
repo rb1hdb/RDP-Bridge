@@ -8,6 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- CA1707: tests intentionally use the wire-schema names (task_id, timeout_seconds...)
+         so the tests read like the interface they lock. Style rule for shipped API only. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

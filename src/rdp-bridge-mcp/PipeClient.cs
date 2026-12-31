@@ -8,10 +8,16 @@ namespace RdpBridge.Mcp;
 /// Named Pipe client: opens a per-request connection to \\.\pipe\RDPBridge,
 /// sends one RbEnvelope and returns the response.
 /// </summary>
-public sealed class PipeClient(ILogger<PipeClient> logger)
+public sealed partial class PipeClient(ILogger<PipeClient> logger)
 {
     private const string PipeName         = "RDPBridge";
     private const int    ConnectTimeoutMs = 5_000;
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Pipe connect failed: {Error}")]
+    private partial void LogConnectFailed(string error);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Pipe I/O error: {Error}")]
+    private partial void LogIoError(string error);
 
     public async Task<RbEnvelope> SendAsync(
         string      operation,
@@ -33,7 +39,7 @@ public sealed class PipeClient(ILogger<PipeClient> logger)
         }
         catch (Exception ex)
         {
-            logger.LogError("Pipe connect failed: {Error}", ex.Message);
+            LogConnectFailed(ex.Message);
             return ErrorResponse(requestId, "pipe_unavailable",
                 $"Named Pipe unavailable — is mstsc.exe running with the DVC plugin loaded? ({ex.Message})");
         }
@@ -46,7 +52,7 @@ public sealed class PipeClient(ILogger<PipeClient> logger)
         }
         catch (Exception ex)
         {
-            logger.LogError("Pipe I/O error: {Error}", ex.Message);
+            LogIoError(ex.Message);
             return ErrorResponse(requestId, "pipe_io_error", ex.Message);
         }
     }
