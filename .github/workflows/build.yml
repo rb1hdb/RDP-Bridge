@@ -12,7 +12,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # PowerShell 5.1 reads BOM-less scripts with the system ANSI code page. A non-ASCII
       # character inside a string (an em dash, say) decodes into a quote on machines that do
@@ -25,7 +25,7 @@ jobs:
           Write-Host "All scripts are ASCII-only"
 
       - name: Setup .NET 8
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '8.0.x'
 
