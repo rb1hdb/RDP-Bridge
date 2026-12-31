@@ -4,8 +4,15 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ## [Unreleased]
 
-> Security hardening (v1.0.1) and tracked technical debt are planned but not scheduled — see
+> Technical debt (analysis discipline, asynchronous execution) is tracked in
 > [ROADMAP.md](ROADMAP.md).
+
+---
+
+## [1.0.1] — 2026-12-31
+
+Security fix release: the path-validation boundary is fail-closed and junction-aware, with
+adversarial tests proving the two escapes it closes.
 
 ### Fixed
 

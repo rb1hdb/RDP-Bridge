@@ -5,6 +5,7 @@ docs/project/
 # Build output
 bin/
 obj/
+*.pdb
 *.user
 *.suo
 .vs/
