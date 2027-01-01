@@ -14,7 +14,7 @@
 [![Build](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml/badge.svg)](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/rb1hdb/RDP-Bridge)](https://github.com/rb1hdb/RDP-Bridge/releases/latest)
 
-> **Estado:** herramienta de laboratorio funcional — endurecimiento de seguridad pendiente (v1.3.0, sin fecha). Vea [ROADMAP.md](ROADMAP.md).
+> **Estado:** herramienta funcional — endurecimiento de seguridad pendiente (v1.3.0, sin fecha). Vea [ROADMAP.md](ROADMAP.md).
 
 > Ejecuta herramientas en un Windows Server a través de una sesión `mstsc.exe` ya establecida — sin SSH, sin puertos TCP adicionales.
 

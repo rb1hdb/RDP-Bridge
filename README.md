@@ -14,7 +14,7 @@
 [![Build](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml/badge.svg)](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/rb1hdb/RDP-Bridge)](https://github.com/rb1hdb/RDP-Bridge/releases/latest)
 
-> **Status:** functional lab tool — security hardening pending (v1.3.0, not scheduled). See [ROADMAP.md](ROADMAP.md).
+> **Status:** functional tool — security hardening pending (v1.3.0, not scheduled). See [ROADMAP.md](ROADMAP.md).
 
 > Execute tools inside a Windows Server through an existing `mstsc.exe` RDP session — no SSH, no extra TCP ports.
 
