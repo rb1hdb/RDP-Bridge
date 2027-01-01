@@ -4,8 +4,21 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ## [Unreleased]
 
-> The roadmap plans the .NET 10 migration (v1.2.0) and security hardening (v1.3.0) —
-> see [ROADMAP.md](ROADMAP.md).
+> Security hardening (v1.3.0) is planned but not scheduled — see [ROADMAP.md](ROADMAP.md).
+
+---
+
+## [1.2.0] — 2027-01-01
+
+Migration to .NET 10 LTS: the self-contained binaries embed a runtime that receives Microsoft's
+security fixes again.
+
+### Changed
+
+- All first-party projects and the Simple/dotnet samples retarget `net8.0` → `net10.0`;
+  `global.json` pins SDK 10.0.x and the workflows request it. 39/39 tests green on net10.0,
+  analyzers and warnings-as-errors unchanged and clean, and the end-to-end battery verified on
+  the real VM. Docs now require the .NET 10 SDK to build from source.
 
 ---
 
