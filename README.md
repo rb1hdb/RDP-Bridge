@@ -215,8 +215,10 @@ The guides are also available in [Português](docs/pt/installation.md) and
 
 ## Maintenance
 
-This project is maintained for a specific use case. Issues, pull requests and vulnerability
-reports are not triaged. Feel free to fork and adapt it to your needs.
+This project is maintained for a specific use case. Questions, feedback and real-world reports
+are welcome in [GitHub Discussions](https://github.com/rb1hdb/RDP-Bridge/discussions) — the
+maintainer reads the notifications. Issues, pull requests and vulnerability reports are not
+triaged. Feel free to fork and adapt it to your needs.
 
 ## License
 

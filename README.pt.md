@@ -216,8 +216,10 @@ Os guias também existem em [English](docs/installation.md) e
 
 ## Manutenção
 
-Este projeto é mantido para um caso de uso específico. Issues, pull requests e relatórios de
-vulnerabilidade não são triados. Sinta-se à vontade para fazer um fork e adaptá-lo às suas necessidades.
+Este projeto é mantido para um caso de uso específico. Perguntas, feedback e relatos de uso real
+são bem-vindos no [GitHub Discussions](https://github.com/rb1hdb/RDP-Bridge/discussions) — o
+mantenedor lê as notificações. Issues, pull requests e relatórios de vulnerabilidade não são
+triados. Sinta-se à vontade para fazer um fork e adaptá-lo às suas necessidades.
 
 ## Licença
 

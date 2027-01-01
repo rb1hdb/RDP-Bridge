@@ -216,8 +216,10 @@ superior.
 
 ## Mantenimiento
 
-Este proyecto se mantiene para un caso de uso específico. Los issues, pull requests y reportes de
-vulnerabilidades no se atienden. Siéntase libre de hacer un fork y adaptarlo a sus necesidades.
+Este proyecto se mantiene para un caso de uso específico. Preguntas, feedback y reportes de uso
+real son bienvenidos en [GitHub Discussions](https://github.com/rb1hdb/RDP-Bridge/discussions) — el
+mantenedor lee las notificaciones. Los issues, pull requests y reportes de vulnerabilidades no se
+atienden. Siéntase libre de hacer un fork y adaptarlo a sus necesidades.
 
 ## Licencia
 
