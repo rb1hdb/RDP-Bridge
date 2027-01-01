@@ -11,7 +11,7 @@
 ### Host (Windows 11)
 - Windows 11 x64
 - PowerShell 5.1+ (built into Windows 11 — no extra install needed)
-- To build from source: .NET 8 SDK (`winget install Microsoft.DotNet.SDK.8`). The pre-built
+- To build from source: .NET 10 SDK (`winget install Microsoft.DotNet.SDK.10`). The pre-built
   binaries on the [Releases](https://github.com/rb1hdb/rdp-bridge/releases/latest) page need no .NET.
 - `mstsc.exe` (built into Windows — no extra install needed)
 - An MCP client (Claude Code or any other)

@@ -10,7 +10,7 @@
     <NoWarn>CA1416</NoWarn>
     
     <!-- Target .NET 8.0 on Windows (required for COM and registry access) -->
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     
     <!-- Enable nullable reference types for better null safety -->
     <Nullable>enable</Nullable>

@@ -6,7 +6,7 @@
 
 # RDP-Bridge
 
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F7D460.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-compatible-00A67E?logo=anthropic&logoColor=white)](https://modelcontextprotocol.io)
@@ -61,12 +61,9 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 |---|---|
 | SO del host | Windows 11 x64 |
 | SO de la VM | Windows Server (cualquier edición con RDP) — nada que instalar: el servidor es autocontenido |
-| Compilar desde el código fuente | SDK de .NET 8 en el host (los binarios precompilados del Release no necesitan .NET) |
+| Compilar desde el código fuente | SDK de .NET 10 en el host (los binarios precompilados del Release no necesitan .NET) |
 | PowerShell | 5.1+ (incluido en Windows 11 — sin instalación adicional) |
 | Cliente RDP | `mstsc.exe` con sesión activa hacia la VM |
-
-> .NET 8 llegó al final del soporte de Microsoft en noviembre de 2026. Los binarios precompilados
-> incluyen ese runtime; el paso a .NET 10 (v1.2.0) está en la [hoja de ruta](ROADMAP.md).
 
 *Probado en un host (Windows 11 x64) y dos VM Windows Server. Otros entornos no han sido probados.*
 
@@ -85,7 +82,7 @@ cd rdp-bridge
 Los ejecutables no están firmados digitalmente: SmartScreen de Windows puede avisar la primera vez
 que se ejecute uno desde una copia descargada — elija **Más información → Ejecutar de todas formas**.
 
-**Opción B — compilar desde el código fuente (requiere el SDK de .NET 8).**
+**Opción B — compilar desde el código fuente (requiere el SDK de .NET 10).**
 
 ```powershell
 .\scripts\build.ps1
@@ -140,7 +137,7 @@ cliente y el servidor MCP se quedan en el host.
 
 ### 3 — Registrar el servidor MCP
 
-**Desde el código fuente (requiere el SDK de .NET 8):**
+**Desde el código fuente (requiere el SDK de .NET 10):**
 
 ```bash
 claude mcp add rdp-bridge \

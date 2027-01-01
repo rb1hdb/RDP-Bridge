@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- Target .NET 8.0 -->
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     
     <!-- Support multiple platforms -->
     <Platforms>x86;x64;ARM64</Platforms>

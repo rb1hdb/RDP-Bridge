@@ -24,12 +24,12 @@ jobs:
           if ($bad.Count) { $bad | ForEach-Object { Write-Host "non-ASCII characters in $($_.Name)" }; exit 1 }
           Write-Host "All scripts are ASCII-only"
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
-      # global.json pins the SDK to 8.0.x; the runner image ships newer SDKs too.
+      # global.json pins the SDK to 10.0.x; the runner image ships newer SDKs too.
       - name: SDK in use
         run: dotnet --version
 

@@ -11,7 +11,7 @@
 ### Host (Windows 11)
 - Windows 11 x64
 - PowerShell 5.1+ (já vem no Windows 11 — sem instalação extra)
-- Para compilar do código-fonte: SDK do .NET 8 (`winget install Microsoft.DotNet.SDK.8`). Os
+- Para compilar do código-fonte: SDK do .NET 10 (`winget install Microsoft.DotNet.SDK.10`). Os
   binários pré-compilados na página de [Releases](https://github.com/rb1hdb/rdp-bridge/releases/latest)
   não precisam de .NET.
 - `mstsc.exe` (já vem no Windows — sem instalação extra)

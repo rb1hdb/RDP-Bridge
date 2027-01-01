@@ -6,7 +6,7 @@
 
 # RDP-Bridge
 
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F7D460.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-compatible-00A67E?logo=anthropic&logoColor=white)](https://modelcontextprotocol.io)
@@ -61,12 +61,9 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 |---|---|
 | Host OS | Windows 11 x64 |
 | VM OS | Windows Server (any edition with RDP) — nothing to install, the server is self-contained |
-| Build from source | .NET 8 SDK on the host (the pre-built Release binaries need no .NET) |
+| Build from source | .NET 10 SDK on the host (the pre-built Release binaries need no .NET) |
 | PowerShell | 5.1+ (built into Windows 11 — no extra install needed) |
 | RDP client | `mstsc.exe` with an active session to the VM |
-
-> .NET 8 reached the end of Microsoft's support in November 2026. The pre-built binaries embed
-> that runtime; the move to .NET 10 (v1.2.0) is on the [roadmap](ROADMAP.md).
 
 *Tested on one host (Windows 11 x64) and two Windows Server VMs. Other environments are untested.*
 
@@ -85,7 +82,7 @@ cd rdp-bridge
 The executables are not code-signed: Windows SmartScreen may warn the first time one is run from
 a downloaded copy — choose **More info → Run anyway**.
 
-**Option B — build from source (requires the .NET 8 SDK).**
+**Option B — build from source (requires the .NET 10 SDK).**
 
 ```powershell
 .\scripts\build.ps1
@@ -140,7 +137,7 @@ the client plugin and the MCP server stay on the host.
 
 ### 3 — Register the MCP server
 
-**From source (requires .NET 8 SDK):**
+**From source (requires .NET 10 SDK):**
 
 ```bash
 claude mcp add rdp-bridge \
