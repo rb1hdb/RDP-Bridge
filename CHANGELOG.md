@@ -9,6 +9,13 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ### Added
 
+- **Asynchronous execution (the v1.1.0 goal).** `rdp_execute` no longer blocks the bridge.
+  Commands that finish within `execute_grace_seconds` (new config, default 5 s) return the
+  full result as before; longer ones answer `queued` + `task_id` immediately, every other
+  `rdp_*` call keeps working while they run, `rdp_cancel` interrupts running tasks for real,
+  and `rdp_task_status` returns the complete record (`exit_code`, `stdout`, `stderr`,
+  `duration_ms`) once the task ends. Exactly one response is delivered per request, so the
+  pipe protocol is unchanged. The long-job `Start-Process` workaround is no longer needed.
 - Static analysis is on and enforced: .NET analyzers with warnings-as-errors on all
   first-party projects (new `Directory.Build.props`; the vendored samples keep their own
   build), and a CodeQL workflow scans the C# code on every push and weekly, with results in

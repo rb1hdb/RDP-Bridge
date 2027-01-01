@@ -50,7 +50,7 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 | `rdp_status` | Check DVC channel and worker status |
 | `rdp_execute` | Run a tool in the VM (stdout, stderr, exit code) |
 | `rdp_inventory` | List available executables in allowed directories |
-| `rdp_task_status` | Query the recorded state of a task by `task_id` |
+| `rdp_task_status` | Get the full result of a task by `task_id` (or its running state) |
 | `rdp_cancel` | Request cancellation of a task by `task_id` |
 | `rdp_upload` | Upload a file from host to VM (SHA-256 verified) |
 | `rdp_download` | Download a file from VM to host (SHA-256 verified) |

@@ -14,10 +14,9 @@ public sealed class RdpBridgeTools(PipeClient pipe)
     [McpServerTool(Name = "rdp_execute")]
     [Description(
         "Execute a command-line tool inside the VM via the RDP DVC channel. " +
-        "The call returns only when the process exits or timeout_seconds elapses, and the VM server handles " +
-        "one request at a time: a long-running command blocks every other rdp_* call until it ends, so pick " +
-        "a timeout_seconds the client can wait for. " +
-        "Returns status (completed | timed_out | cancelled | error), exit_code, stdout, stderr, duration_ms. " +
+        "Commands that finish within ~5 s (execute_grace_seconds in the VM's worker-config.json) return the full result " +
+        "directly (completed | timed_out | cancelled | error); longer ones return {status: queued, task_id} immediately, " +
+        "other calls keep working meanwhile, and the result comes from rdp_task_status. " +
         "'completed' only means the process ran to termination on its own — it does NOT mean the command succeeded. " +
         "Always check exit_code (0 is success for most tools) and stderr to judge the result: " +
         "a non-zero exit_code is the program's own result, not a bridge failure. " +
@@ -60,11 +59,9 @@ public sealed class RdpBridgeTools(PipeClient pipe)
 
     [McpServerTool(Name = "rdp_task_status")]
     [Description(
-        "Query the recorded state of a task by the task_id of a previous rdp_execute: " +
-        "queued | running | completed | failed | timedout | cancelled " +
-        "(kept for 30 minutes; unknown ids return a not_found error). " +
-        "'completed' does NOT mean the command succeeded — it only means the process ran to termination. " +
-        "Always check the task's exit_code and stderr (from rdp_execute) to judge the result.")]
+        "Return the full record of a task by the task_id of a previous rdp_execute: once the task finished you get " +
+        "its complete result (status, exit_code, stdout, stderr, duration_ms); running tasks return {state: running}. " +
+        "Records are kept for 30 minutes; unknown ids return a not_found error.")]
     public async Task<string> TaskStatusAsync(
         [Description("task_id returned by rdp_execute")]
         string task_id,
@@ -78,9 +75,8 @@ public sealed class RdpBridgeTools(PipeClient pipe)
 
     [McpServerTool(Name = "rdp_cancel")]
     [Description(
-        "Request cancellation of a task by its task_id; returns cancelled and target_request_id. " +
-        "rdp_execute only returns after the task has ended and the VM server handles one request at a time, " +
-        "so this cannot interrupt a task that is still running.")]
+        "Interrupt a running task by its task_id; returns cancelled and target_request_id. " +
+        "Tasks that already finished answer cancelled: false.")]
     public async Task<string> CancelAsync(
         [Description("task_id to cancel")]
         string task_id,

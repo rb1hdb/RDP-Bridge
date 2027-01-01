@@ -13,12 +13,13 @@ public class WorkerDispatcherTests
 {
     private const string LongRun = "ping -n 60 127.0.0.1 > nul";
 
-    private static WorkerDispatcher Create() => new(
+    private static WorkerDispatcher Create(int graceSeconds = 5) => new(
         new WorkerConfig
         {
             AllowedDirectories    = [Environment.GetFolderPath(Environment.SpecialFolder.System)],
             DefaultTimeoutSeconds = 60,
             MaxTimeoutSeconds     = 120,
+            ExecuteGraceSeconds   = graceSeconds,
         },
         log: _ => { });
 
@@ -89,22 +90,86 @@ public class WorkerDispatcherTests
     }
 
     [Fact]
-    public async Task Cancel_IsCancelled()
+    public async Task Cancel_QueuedTask_IsCancelledWithFullRecord()
     {
-        using var dispatcher = Create();
-        var execution = dispatcher.HandleAsync(Execute("cancelled", "/c", LongRun));
-        await Task.Delay(500);
+        using var dispatcher = Create(graceSeconds: 0);
+        var queued = await dispatcher.HandleAsync(Execute("cancelled", "/c", LongRun));
+
+        Assert.Equal(RbStatus.Queued, queued.Status);
+        Assert.Equal("cancelled", Payload(queued).GetProperty("task_id").GetString());
 
         var cancel = await dispatcher.HandleAsync(
             RbEnvelope.Request("cancel", "cancel-1", new { target_request_id = "cancelled" }));
         Assert.True(cancel.Payload!.Value.GetProperty("cancelled").GetBoolean());
 
-        var response = await execution.WaitAsync(TimeSpan.FromSeconds(30));
+        // Poll task_status until the full record arrives (the process was killed).
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        RbEnvelope status;
+        do
+        {
+            await Task.Delay(250);
+            status = await dispatcher.HandleAsync(
+                RbEnvelope.Request("task_status", "status-1", new { target_request_id = "cancelled" }));
+        }
+        while (status.Payload!.Value.TryGetProperty("state", out _) && DateTime.UtcNow < deadline);
 
-        Assert.Equal(RbStatus.Cancelled, response.Status);
-        Assert.Equal("cancelled", Payload(response).GetProperty("status").GetString());
-        Assert.True(Payload(response).GetProperty("cancelled").GetBoolean());
-        Assert.Equal(-1, Int(Payload(response), "exit_code"));
+        Assert.Equal(RbStatus.Cancelled, status.Status);
+        Assert.Equal("cancelled", Payload(status).GetProperty("status").GetString());
+        Assert.True(Payload(status).GetProperty("cancelled").GetBoolean());
+        Assert.Equal(-1, Int(Payload(status), "exit_code"));
+    }
+
+    [Fact]
+    public async Task LongCommand_IsQueuedImmediately_WithZeroGrace()
+    {
+        using var dispatcher = Create(graceSeconds: 0);
+        var queued = await dispatcher.HandleAsync(Execute("long", "/c", LongRun));
+
+        Assert.Equal(RbStatus.Queued, queued.Status);
+        Assert.Equal("queued", Payload(queued).GetProperty("status").GetString());
+        Assert.Equal("long", Payload(queued).GetProperty("task_id").GetString());
+        Assert.Equal("rdp_task_status", Payload(queued).GetProperty("poll_with").GetString());
+    }
+
+    [Fact]
+    public async Task QueuedTask_TaskStatusReturnsTheFullRecord()
+    {
+        using var dispatcher = Create(graceSeconds: 0);
+        var request = RbEnvelope.Request("execute", "timed", new
+        {
+            executable = "cmd.exe", arguments = new[] { "/c", LongRun }, timeout_seconds = 2,
+        });
+        var queued = await dispatcher.HandleAsync(request);
+        Assert.Equal(RbStatus.Queued, queued.Status);
+
+        // Poll task_status until the full record arrives (killed at the 2 s deadline).
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        RbEnvelope status;
+        do
+        {
+            await Task.Delay(250);
+            status = await dispatcher.HandleAsync(
+                RbEnvelope.Request("task_status", "poll", new { target_request_id = "timed" }));
+        }
+        while (status.Payload!.Value.TryGetProperty("state", out _) && DateTime.UtcNow < deadline);
+
+        Assert.Equal(RbStatus.TimedOut, status.Status);
+        Assert.Equal("timed_out", Payload(status).GetProperty("status").GetString());
+        Assert.True(Payload(status).GetProperty("timed_out").GetBoolean());
+        Assert.Equal(-1, Int(Payload(status), "exit_code"));
+    }
+
+    [Fact]
+    public async Task QueuedTask_DoesNotBlockOtherCalls()
+    {
+        using var dispatcher = Create(graceSeconds: 0);
+        await dispatcher.HandleAsync(Execute("long", "/c", LongRun));
+
+        // Under the old serial model this second call waited for the 60 s command;
+        // with the queue contract it is accepted immediately.
+        var second = await dispatcher.HandleAsync(Execute("quick", "/c", "exit 7"));
+        Assert.Equal(RbStatus.Queued, second.Status);
+        Assert.Equal("quick", Payload(second).GetProperty("task_id").GetString());
     }
 
     [Fact]
@@ -123,14 +188,16 @@ public class WorkerDispatcherTests
     }
 
     [Fact]
-    public async Task TaskStatus_FollowsTheResponseStatus()
+    public async Task TaskStatus_ReturnsTheFullRecordForFinishedTasks()
     {
         using var dispatcher = Create();
-        await dispatcher.HandleAsync(Execute("task-1", "/c", "exit 3"));
+        await dispatcher.HandleAsync(Execute("task-1", "/c", "echo done & exit 3"));
 
         var status = await dispatcher.HandleAsync(
             RbEnvelope.Request("task_status", "status-1", new { target_request_id = "task-1" }));
 
-        Assert.Equal("completed", status.Payload!.Value.GetProperty("state").GetString());
+        Assert.Equal(RbStatus.Completed, status.Status);
+        Assert.Equal(3, Int(Payload(status), "exit_code"));
+        Assert.Contains("done", Payload(status).GetProperty("stdout").GetString());
     }
 }

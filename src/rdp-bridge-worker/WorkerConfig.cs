@@ -35,6 +35,14 @@ public sealed class WorkerConfig
     [JsonPropertyName("scan_depth")]
     public int ScanDepth { get; set; } = 2;
 
+    /// <summary>
+    /// How long execute waits for the process before answering queued + task_id.
+    /// 0 disables the wait: every execute answers queued immediately and the result
+    /// is retrieved with rdp_task_status.
+    /// </summary>
+    [JsonPropertyName("execute_grace_seconds")]
+    public int ExecuteGraceSeconds { get; set; } = 5;
+
     public static WorkerConfig Default => new();
 
     /// <summary>

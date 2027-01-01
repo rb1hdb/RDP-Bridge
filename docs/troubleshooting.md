@@ -53,17 +53,25 @@ running.
 
 ---
 
-## `rdp_status` works but every other call times out
+## `rdp_task_status` returns `not_found` for a task_id that existed
 
-**Cause:** The VM server handles one request at a time. A previous `rdp_execute` is still running —
-a client that gave up on a long command does not stop it — and every call sent meanwhile waits in
-the queue. The server window on the VM shows it as an `[Executor] exec=` line with no matching
-`done` line yet.
+**Cause:** Task records are kept for 30 minutes and live in the VM server's memory — restarting
+the server (or the VM) clears them, and `queued` task ids from before the restart are gone.
 
-**Fix:** The command ends when it finishes or when its `timeout_seconds` (default 300 s) elapses;
-the queued calls are then answered in order. To stop it right away, restart the server inside the
-RDP session (this kills the running command). Pick a `timeout_seconds` the client can wait for —
-see [usage.md](usage.md), "Running a tool".
+**Fix:** Re-run the command. If it happened without a restart, the task ran more than 30 minutes
+ago (records expire).
+
+---
+
+## `rdp_status` works but every other call times out (builds before v1.1.0)
+
+**Cause:** On builds before v1.1.0 the VM server handled one request at a time and `rdp_execute`
+blocked until the process ended — a long command froze every other call until it finished or hit
+its `timeout_seconds`.
+
+**Fix:** Update the VM server to v1.1.0 or later: commands longer than the grace period return
+`queued` + `task_id` immediately and every other call keeps working. To stop a stuck command on
+an old build, restart the server inside the RDP session.
 
 ---
 

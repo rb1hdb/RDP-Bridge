@@ -88,16 +88,17 @@ rdp_execute("<executable-name-or-path>", ["arg1", "arg2"])
 - Pass a full path for executables outside the search path.
 - Use `timeout_seconds` to override the default timeout for long-running tools.
 
-`rdp_execute` is synchronous: it returns when the process exits or `timeout_seconds` elapses,
-and the VM server handles one request at a time. A long-running command therefore blocks every
-other `rdp_*` call until it ends — and an MCP client may abandon the call long before
-`timeout_seconds`. Pick a `timeout_seconds` the client can wait for. For long jobs, start the
-tool detached (for example with PowerShell `Start-Process`) with its output written to a file in
-a directory `rdp_download` may read, and retrieve the file later.
+`rdp_execute` accepts the command and answers fast. Commands that finish within
+`execute_grace_seconds` (default 5 s) return their full result directly, exactly as before;
+longer ones return `{ "status": "queued", "task_id": "..." }` immediately — the command keeps
+running on the VM and every other `rdp_*` call keeps working meanwhile. Poll
+`rdp_task_status(task_id)` until it returns the full record (`exit_code`, `stdout`, `stderr`,
+`duration_ms`); `rdp_cancel(task_id)` interrupts a running task, and tasks that already
+finished answer `cancelled: false`. Long jobs no longer need the detached `Start-Process`
+workaround — note the `task_id` and poll when you need the result.
 
-The response carries the `task_id` of the execution. `rdp_task_status` returns the recorded state
-of that task (kept for 30 minutes); `rdp_cancel` only requests cancellation and cannot interrupt a
-task that is still running.
+The response of a finished command carries the `task_id` of the execution; `rdp_task_status`
+returns the complete record (kept for 30 minutes, cleared when the VM server restarts).
 
 ### Reading the result
 
@@ -109,6 +110,7 @@ The status tells what the bridge could do — it never derives from the exit cod
 | `completed` | The process ran to termination on its own | The program's own exit code, zero or not |
 | `timed_out` | The worker killed it at the deadline | -1 |
 | `cancelled` | The worker killed it on `rdp_cancel` | -1 |
+| `queued` | Still running — `task_id` came back instead of a result; poll `rdp_task_status` | — |
 | `error` | Nothing ran (validation or launch failure) | — see `error_code` |
 
 `completed` does **not** mean the command succeeded. Judge the result with `exit_code` and
@@ -121,7 +123,8 @@ which is how MCP clients are told on every call.
 The server window on the VM logs every request it handles: the command line that was
 launched, the exit code, how long it took and whether it timed out. It is the first place to
 look when a call does not return what you expect — the `exec=` line shows what actually ran,
-and the `done` line shows `exit=` and `timedOut=`.
+and the `done` line shows `exit=` and `timedOut=`. A queued task shows as
+`op=execute req=... queued (still running)` until its `done` line arrives.
 
 ![DVC server log on the VM: each request with its command line, exit code, duration and timedOut flag — including a non-zero exit reported as a normal completion and a ping killed at the deadline](images/vm-server-execution-log.png)
 

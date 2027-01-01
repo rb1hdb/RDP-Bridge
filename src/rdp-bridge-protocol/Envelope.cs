@@ -17,6 +17,8 @@ public static class RbMessageType
 /// completed = the process ran to termination on its own;
 /// timed_out  = the Worker killed it at the deadline;
 /// cancelled  = the Worker killed it on request;
+/// queued     = the task was accepted and is running; poll rdp_task_status for the result
+///              (returned by execute when the process outlives the grace period);
 /// error      = nothing ran (validation or launch failure).
 /// </summary>
 public static class RbStatus
@@ -24,6 +26,7 @@ public static class RbStatus
     public const string Completed = "completed";
     public const string TimedOut  = "timed_out";
     public const string Cancelled = "cancelled";
+    public const string Queued    = "queued";
 
     /// <summary>Legacy wire status of Workers built before timed_out/cancelled existed.</summary>
     public const string Failed    = "failed";

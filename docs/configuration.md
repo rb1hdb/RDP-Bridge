@@ -216,6 +216,12 @@ Timeout applied to `rdp_execute` when the caller does not specify one.
 
 Hard ceiling on the timeout a caller may request. Requests above this value are capped.
 
+### `execute_grace_seconds` (integer, default: `5`)
+
+How long `rdp_execute` waits for the process before answering `queued` + `task_id`. Commands
+that finish within the grace return the full result directly; longer ones keep running and the
+result comes from `rdp_task_status`. `0` queues every execute immediately.
+
 ### `capture_stdout` / `capture_stderr` (boolean, default: `true`)
 
 Whether to collect stdout/stderr from tool executions. Set to `false` for tools that

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using RdpBridge.Protocol;
 
 namespace RdpBridge.Worker;
 
@@ -12,6 +13,12 @@ public sealed class TaskRecord
     public DateTimeOffset? FinishedAt { get; set; }
 
     public CancellationTokenSource Cts { get; } = new();
+
+    /// <summary>
+    /// The complete response envelope of a finished task. Task polling returns it to the
+    /// caller; null while the task is still running.
+    /// </summary>
+    public RbEnvelope? FinalResponse { get; set; }
 }
 
 /// <summary>
@@ -41,6 +48,7 @@ public sealed class TaskManager : IDisposable
     public bool Cancel(string requestId)
     {
         if (!_tasks.TryGetValue(requestId, out var rec)) return false;
+        if (rec.FinalResponse != null) return false;   // already finished - nothing to interrupt
         rec.Cts.Cancel();
         return true;
     }

@@ -40,7 +40,7 @@ public sealed class WorkerDispatcher : IDisposable
             "execute"     => await HandleExecuteAsync(request),
             "inventory"   => HandleInventory(request),
             "cancel"      => HandleCancel(request),
-            "task_status" => HandleTaskStatus(request),
+            "task_status" => await HandleTaskStatus(request),
             "upload"      => await _transfer.HandleUploadAsync(request),
             "download"    => await _transfer.HandleDownloadAsync(request),
             _             => ErrorResponse(request, "unknown_operation",
@@ -50,6 +50,13 @@ public sealed class WorkerDispatcher : IDisposable
 
     // ── execute ──────────────────────────────────────────────────────────────
 
+    /// <summary>
+    /// Hybrid execution contract: a process that ends within execute_grace_seconds
+    /// returns the final result as before; one that is still running when the grace
+    /// expires returns queued + task_id immediately, and the client polls
+    /// rdp_task_status, which then returns the full record. Exactly one response is
+    /// delivered per request, so the pipe protocol is unchanged.
+    /// </summary>
     private async Task<RbEnvelope> HandleExecuteAsync(RbEnvelope req)
     {
         ExecutePayload? ep;
@@ -62,10 +69,38 @@ public sealed class WorkerDispatcher : IDisposable
         var rec = _tasks.Register(req.RequestId);
         rec.State = TaskState.Running;
 
-        ExecuteResult result;
+        Task execution = RunExecution(req, rec, ep);
+        int graceMs = Math.Max(0, _config.ExecuteGraceSeconds) * 1000;
+
+        // Fast path: the process ended within the grace period - answer with the final
+        // result, exactly as v1.0.1 did. Anything else (grace 0 included) is queued now.
+        if (graceMs > 0 && await Task.WhenAny(execution, Task.Delay(graceMs)) == execution)
+        {
+            return rec.FinalResponse!;     // set by ApplyOutcome / error handling
+        }
+
+        // Still running when the grace expired: answer queued now. The client polls
+        // rdp_task_status, which returns the full record once RunExecution finishes.
+        _log($"[Dispatcher] op=execute req={req.RequestId} queued (still running)");
+        return RbEnvelope.Response(
+            requestId: req.RequestId,
+            status:    RbStatus.Queued,
+            payload:   new
+            {
+                status          = RbStatus.Queued,
+                task_id         = req.RequestId,
+                timeout_seconds = ep.TimeoutSeconds > 0 ? ep.TimeoutSeconds : _config.DefaultTimeoutSeconds,
+                poll_with       = "rdp_task_status",
+            });
+    }
+
+    /// <summary>Runs the process to its outcome and records the final response on the
+    /// task record. Never throws - launch and validation failures become error records.</summary>
+    private async Task RunExecution(RbEnvelope req, TaskRecord rec, ExecutePayload ep)
+    {
         try
         {
-            result = await _executor.ExecuteAsync(new ExecuteRequest
+            var result = await _executor.ExecuteAsync(new ExecuteRequest
             {
                 Executable        = ep.Executable,
                 Arguments         = ep.Arguments ?? [],
@@ -73,22 +108,25 @@ public sealed class WorkerDispatcher : IDisposable
                 TimeoutSeconds    = ep.TimeoutSeconds > 0 ? ep.TimeoutSeconds : _config.DefaultTimeoutSeconds,
                 RequestId         = req.RequestId,
             }, rec.Cts.Token);
+
+            ApplyOutcome(req, rec, result);
         }
         catch (UnauthorizedAccessException ex)
         {
             rec.State = TaskState.Failed;
             rec.FinishedAt = DateTimeOffset.UtcNow;
-            return ErrorResponse(req, "path_denied", ex.Message);
+            rec.FinalResponse = ErrorResponse(req, "path_denied", ex.Message);
         }
         catch (Exception ex)
         {
             rec.State = TaskState.Failed;
             rec.FinishedAt = DateTimeOffset.UtcNow;
-            return ErrorResponse(req, "execution_error", ex.Message);
+            rec.FinalResponse = ErrorResponse(req, "execution_error", ex.Message);
         }
+    }
 
-        // The status tells what the Worker could do; the exit code is the program's
-        // own result and is reported as is — non-zero does not mean the task failed.
+    private static void ApplyOutcome(RbEnvelope req, TaskRecord rec, ExecuteResult result)
+    {
         rec.State = result.TimedOut  ? TaskState.TimedOut
                   : result.Cancelled ? TaskState.Cancelled
                   : TaskState.Completed;
@@ -101,20 +139,20 @@ public sealed class WorkerDispatcher : IDisposable
             _                   => RbStatus.Completed,
         };
 
-        return RbEnvelope.Response(
+        rec.FinalResponse = RbEnvelope.Response(
             requestId: req.RequestId,
             status:    status,
             payload:   new
             {
                 status,              // the record carries its own status: MCP returns the payload as is
-                task_id      = req.RequestId,
-                exit_code    = result.ExitCode,
-                stdout       = result.Stdout,
-                stderr       = result.Stderr,
-                duration_ms  = result.DurationMs,
-                timed_out    = result.TimedOut,
-                cancelled    = result.Cancelled,
-                truncated    = result.Truncated,
+                task_id     = req.RequestId,
+                exit_code   = result.ExitCode,
+                stdout      = result.Stdout,
+                stderr      = result.Stderr,
+                duration_ms = result.DurationMs,
+                timed_out   = result.TimedOut,
+                cancelled   = result.Cancelled,
+                truncated   = result.Truncated,
             });
     }
 
@@ -148,7 +186,7 @@ public sealed class WorkerDispatcher : IDisposable
 
     // ── task_status ──────────────────────────────────────────────────────────
 
-    private RbEnvelope HandleTaskStatus(RbEnvelope req)
+    private Task<RbEnvelope> HandleTaskStatus(RbEnvelope req)
     {
         StatusPayload? sp;
         try { sp = req.Payload?.Deserialize<StatusPayload>(ProtocolConstants.JsonOptions); }
@@ -158,12 +196,22 @@ public sealed class WorkerDispatcher : IDisposable
         var rec = string.IsNullOrEmpty(targetId) ? null : _tasks.Get(targetId);
 
         if (rec is null)
-            return ErrorResponse(req, "not_found", $"No task with id '{targetId}'.");
+            return Task.FromResult(ErrorResponse(req, "not_found", $"No task with id '{targetId}'."));
 
-        return RbEnvelope.Response(
+        // Finished tasks return their full record, re-stamped with the poller's request id
+        // so the MCP client correlates the response. Running tasks report the state only.
+        if (rec.FinalResponse is { } final)
+            return Task.FromResult(RbEnvelope.Response(
+                requestId: req.RequestId,
+                status:    final.Status ?? RbStatus.Completed,
+                payload:   final.Payload,
+                errorCode: final.ErrorCode,
+                errorMsg:  final.ErrorMessage));
+
+        return Task.FromResult(RbEnvelope.Response(
             requestId: req.RequestId,
             status:    RbStatus.Completed,
-            payload:   new { request_id = rec.RequestId, state = rec.State.ToString().ToLowerInvariant() });
+            payload:   new { request_id = rec.RequestId, state = rec.State.ToString().ToLowerInvariant() }));
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────

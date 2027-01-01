@@ -46,6 +46,15 @@ public class FormatResponseTests
     }
 
     [Fact]
+    public void QueuedTask_ReturnsTheQueuedPayloadAsIs()
+    {
+        var response = RbEnvelope.Response("r5", RbStatus.Queued,
+            new { status = RbStatus.Queued, task_id = "r5", poll_with = "rdp_task_status" });
+
+        Assert.Equal(response.Payload!.Value.GetRawText(), Format(response));
+    }
+
+    [Fact]
     public void NoRecord_ReturnsStatusOnly()
     {
         Assert.Equal("{\"status\":\"completed\"}", Format(RbEnvelope.Response("r4", RbStatus.Completed)));
