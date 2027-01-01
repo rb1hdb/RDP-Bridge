@@ -23,3 +23,6 @@ packages/
 # OS
 Thumbs.db
 desktop.ini
+
+# Live verification battery (manual, needs a real VM - see live-tests/RESULTS.md)
+live-tests/
