@@ -14,7 +14,7 @@
 [![Build](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml/badge.svg)](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/rb1hdb/RDP-Bridge)](https://github.com/rb1hdb/RDP-Bridge/releases/latest)
 
-> **Estado:** herramienta de laboratorio funcional, en desarrollo — endurecimiento de seguridad pendiente (v1.0.2, sin fecha). Vea [ROADMAP.md](ROADMAP.md).
+> **Estado:** herramienta de laboratorio funcional, en desarrollo — endurecimiento de seguridad pendiente (v1.3.0, sin fecha). Vea [ROADMAP.md](ROADMAP.md).
 
 > Ejecuta herramientas en un Windows Server a través de una sesión `mstsc.exe` ya establecida — sin SSH, sin puertos TCP adicionales.
 
@@ -66,7 +66,7 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 | Cliente RDP | `mstsc.exe` con sesión activa hacia la VM |
 
 > .NET 8 llegó al final del soporte de Microsoft en noviembre de 2026. Los binarios precompilados
-> incluyen ese runtime; el paso a .NET 10 está en la [hoja de ruta](ROADMAP.md).
+> incluyen ese runtime; el paso a .NET 10 (v1.2.0) está en la [hoja de ruta](ROADMAP.md).
 
 *Probado en un host (Windows 11 x64) y dos VM Windows Server. Otros entornos no han sido probados.*
 
@@ -199,7 +199,7 @@ Campos principales:
 - Los nombres de archivo en las cargas se verifican para separadores de ruta y secuencias de traversal antes de escribir.
 - Los archivos se escriben en una ruta temporal y se renombran atómicamente solo después de la verificación SHA-256.
 - El Worker se ejecuta como el usuario RDP interactivo y el Named Pipe del host no tiene ACL. Una
-  cuenta de worker dedicada, con mínimos privilegios, y una ACL del pipe están planificadas para la v1.0.2, aún
+  cuenta de worker dedicada, con mínimos privilegios, y una ACL del pipe están planificadas para la v1.3.0, aún
   sin fecha — vea [ROADMAP.md](ROADMAP.md).
 
 Consulte [`docs/security.md`](docs/security.md) para el modelo de amenazas completo, controles implementados y limitaciones conocidas.

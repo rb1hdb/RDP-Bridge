@@ -14,7 +14,7 @@
 [![Build](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml/badge.svg)](https://github.com/rb1hdb/RDP-Bridge/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/rb1hdb/RDP-Bridge)](https://github.com/rb1hdb/RDP-Bridge/releases/latest)
 
-> **Status:** ferramenta de laboratório funcional, em desenvolvimento — hardening de segurança pendente (v1.0.2, sem data). Veja o [ROADMAP.md](ROADMAP.md).
+> **Status:** ferramenta de laboratório funcional, em desenvolvimento — hardening de segurança pendente (v1.3.0, sem data). Veja o [ROADMAP.md](ROADMAP.md).
 
 > Execute ferramentas em um Windows Server através de uma sessão `mstsc.exe` já estabelecida — sem SSH, sem portas TCP extras.
 
@@ -66,7 +66,7 @@ RDP-Bridge Worker              src/rdp-bridge-worker/
 | Cliente RDP | `mstsc.exe` com sessão ativa para a VM |
 
 > O .NET 8 chegou ao fim do suporte da Microsoft em novembro de 2026. Os binários pré-compilados
-> embutem esse runtime; a migração para o .NET 10 está no [roadmap](ROADMAP.md).
+> embutem esse runtime; a migração para o .NET 10 (v1.2.0) está no [roadmap](ROADMAP.md).
 
 *Testado em um host (Windows 11 x64) e duas VMs Windows Server. Outros ambientes não foram testados.*
 
@@ -200,7 +200,7 @@ Campos principais:
 - Nomes de arquivo em uploads são verificados para separadores de caminho e sequências de traversal antes da escrita.
 - Arquivos são gravados em caminho temporário e renomeados atomicamente somente após verificação SHA-256.
 - O Worker roda como o usuário RDP interativo e o Named Pipe do host não tem ACL. Uma conta de
-  worker dedicada, com menos privilégios, e uma ACL do pipe estão planejadas para a v1.0.2, ainda
+  worker dedicada, com menos privilégios, e uma ACL do pipe estão planejadas para a v1.3.0, ainda
   sem data — veja o [ROADMAP.md](ROADMAP.md).
 
 Veja [`docs/security.md`](docs/security.md) para o threat model completo, controles implementados e limitações conhecidas.

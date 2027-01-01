@@ -15,7 +15,7 @@ your environment. The main limitations of v1.0.0:
 - The host Named Pipe (`\\.\pipe\RDPBridge`) has no ACL — any local process can connect.
 
 The full threat model, implemented controls and residual risks are in
-[`docs/security.md`](../docs/security.md). Security hardening is planned for v1.0.2 but not scheduled
+[`docs/security.md`](../docs/security.md). Security hardening is planned for v1.3.0 but not scheduled
 (see [`ROADMAP.md`](../ROADMAP.md)).
 
 ## Forks

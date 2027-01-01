@@ -4,8 +4,8 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ## [Unreleased]
 
-> Security hardening (v1.0.2), the .NET 10 migration (v1.0.3) and the technical debt
-> (asynchronous execution) are planned or tracked in [ROADMAP.md](ROADMAP.md).
+> The roadmap plans asynchronous execution (v1.1.0), the .NET 10 migration (v1.2.0) and
+> security hardening (v1.3.0) - see [ROADMAP.md](ROADMAP.md).
 
 ### Added
 
