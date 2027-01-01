@@ -4,8 +4,15 @@ All notable changes to RDP-Bridge are documented in this file.
 
 ## [Unreleased]
 
-> The roadmap plans asynchronous execution (v1.1.0), the .NET 10 migration (v1.2.0) and
-> security hardening (v1.3.0) - see [ROADMAP.md](ROADMAP.md).
+> The roadmap plans the .NET 10 migration (v1.2.0) and security hardening (v1.3.0) —
+> see [ROADMAP.md](ROADMAP.md).
+
+---
+
+## [1.1.0] — 2027-01-01
+
+Asynchronous execution: long commands no longer block the bridge and `rdp_cancel` cancels
+for real. Static analysis is on and enforced on every build.
 
 ### Added
 
